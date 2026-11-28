@@ -41,7 +41,15 @@
 										  <th>Cantidad</th>
 										  <th>Precio</th>
 										  <th>Total</th>
-										  <th>Opciones</th>
+										  <th style="text-align: center;">
+											Opciones
+											<div style="display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px;">
+											  <input type="checkbox" id="chkSelectAllAF" title="Seleccionar todos" style="width: 15px; height: 15px; transform: scale(1.2); cursor: pointer;">
+											  <button type="button" id="btnActivoFijoMasivo" class="btn btn-xs btn-primary" title="Asignar categoría de Activo Fijo a seleccionados" style="font-size: 16px !important; border-radius: 5px; padding: 2px 6px;">
+												<span class="mdi mdi-assignment"></span>
+											  </button>
+											</div>
+										  </th>
 										</tr>
 									  </thead>
 									  <tbody>
@@ -65,6 +73,7 @@
 											                type="checkbox" 
 											                id="checkboxcataf{{$index}}" 
 											                class="checkboxcataf"
+											                data-asignado="{{ $funciones->DPAF($idoc,$item->COD_PRODUCTO) ? '1' : '0' }}"
 											                attd="{{ json_encode($item) }}"
 											                attcodprod="{{ $item->COD_PRODUCTO }}"
 																		  attcantprod="{{ $item->CAN_PRODUCTO }}"
@@ -72,7 +81,7 @@
 																		  attnrolinea="{{ $item->NRO_LINEA }}"
 																		  atttxtdetprod="{{ $item->TXT_DETALLE_PRODUCTO }}"
 																		  atttxtnombprod="{{ $item->TXT_NOMBRE_PRODUCTO }}"
-											                style="accent-color: green;width: 15px;height:15px;border-radius: 5px; transform: scale(1.5);cursor: not-allowed;margin-right: 5px;" 
+											                style="accent-color: green;width: 15px;height:15px;border-radius: 5px; transform: scale(1.5);cursor: pointer;margin-right: 5px;" 
 											                {{ $funciones->DPAF($idoc,$item->COD_PRODUCTO) ? 'checked' : '' }}
 											                >
 
