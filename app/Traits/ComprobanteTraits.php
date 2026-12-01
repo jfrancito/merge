@@ -1091,7 +1091,10 @@ trait ComprobanteTraits
 
 
             $listadatos = DB::table('FE_DOCUMENTO')
-                ->join('FE_REF_ASOC', 'FE_DOCUMENTO.ID_DOCUMENTO', '=', 'FE_REF_ASOC.LOTE')
+                ->join('FE_REF_ASOC', function ($join) {
+                    $join->on('FE_DOCUMENTO.ID_DOCUMENTO', '=', 'FE_REF_ASOC.LOTE')
+                        ->on('FE_DOCUMENTO.OPERACION', '=', 'FE_REF_ASOC.OPERACION');
+                })
                 ->join('CMP.REFERENCIA_ASOC', 'CMP.REFERENCIA_ASOC.COD_TABLA', '=', 'FE_REF_ASOC.ID_DOCUMENTO')
                 ->join('CMP.DOCUMENTO_CTBLE', function ($join) {
                     $join->on('CMP.DOCUMENTO_CTBLE.COD_DOCUMENTO_CTBLE', '=', 'CMP.REFERENCIA_ASOC.COD_TABLA_ASOC')
@@ -1108,6 +1111,8 @@ trait ComprobanteTraits
                 //->whereIn('CMP.DOCUMENTO_CTBLE.COD_USUARIO_CREA_AUD',$array_usuarios)
                 ->where('FE_DOCUMENTO.COD_ESTADO', 'ETM0000000000005')
                 ->whereRaw('CAST(FE_DOCUMENTO.TOTAL_VENTA_ORIG AS FLOAT) = CAST(CMP.DOCUMENTO_CTBLE.CAN_TOTAL AS FLOAT)')
+                ->whereColumn('FE_DOCUMENTO.SERIE', 'CMP.DOCUMENTO_CTBLE.NRO_SERIE')
+                ->whereRaw('CAST(FE_DOCUMENTO.NUMERO AS INT) = CAST(CMP.DOCUMENTO_CTBLE.NRO_DOC AS INT)')
                 //->where('FE_DOCUMENTO.ID_DOCUMENTO', '00012671')
                 ->where('FE_DOCUMENTO.OPERACION', $operacion_id)
                 ->where(function ($query) {
@@ -1123,7 +1128,10 @@ trait ComprobanteTraits
         } else {
 
             $listadatos = DB::table('FE_DOCUMENTO')
-                ->join('FE_REF_ASOC', 'FE_DOCUMENTO.ID_DOCUMENTO', '=', 'FE_REF_ASOC.LOTE')
+                ->join('FE_REF_ASOC', function ($join) {
+                    $join->on('FE_DOCUMENTO.ID_DOCUMENTO', '=', 'FE_REF_ASOC.LOTE')
+                        ->on('FE_DOCUMENTO.OPERACION', '=', 'FE_REF_ASOC.OPERACION');
+                })
                 ->join('CMP.REFERENCIA_ASOC', 'CMP.REFERENCIA_ASOC.COD_TABLA', '=', 'FE_REF_ASOC.ID_DOCUMENTO')
                 ->join('CMP.DOCUMENTO_CTBLE', function ($join) {
                     $join->on('CMP.DOCUMENTO_CTBLE.COD_DOCUMENTO_CTBLE', '=', 'CMP.REFERENCIA_ASOC.COD_TABLA_ASOC')
@@ -1137,6 +1145,8 @@ trait ComprobanteTraits
                 ->whereIn('CMP.DOCUMENTO_CTBLE.COD_USUARIO_CREA_AUD', $array_usuarios)
                 ->where('FE_DOCUMENTO.COD_ESTADO', 'ETM0000000000005')
                 ->whereRaw('CAST(FE_DOCUMENTO.TOTAL_VENTA_ORIG AS FLOAT) = CAST(CMP.DOCUMENTO_CTBLE.CAN_TOTAL AS FLOAT)')
+                ->whereColumn('FE_DOCUMENTO.SERIE', 'CMP.DOCUMENTO_CTBLE.NRO_SERIE')
+                ->whereRaw('CAST(FE_DOCUMENTO.NUMERO AS INT) = CAST(CMP.DOCUMENTO_CTBLE.NRO_DOC AS INT)')
                 ->where(function ($query) {
                     $query->where('FOLIO', '=', '');
                     $query->orWhereNull('FOLIO');
