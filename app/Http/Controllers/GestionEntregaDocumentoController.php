@@ -192,9 +192,13 @@ class GestionEntregaDocumentoController extends Controller
                     if($operacion_id=='ORDEN_COMPRA_ANTICIPO' || $operacion_id=='CONTRATO_ANTICIPO'){
                         $listadatos         =   $this->con_lista_cabecera_comprobante_entregable_estiba_anticipo($cod_empresa,$fecha_inicio,$fecha_fin,$empresa_id,$centro_id,$area_id,$banco_id,$operacion_id,$moneda_id);
                     }else{
-                        if (in_array($operacion_id, $array_canjes)) {
-                            $categoria_id       =   $this->con_categoria_canje($operacion_id);
-                            $listadatos         =   $this->con_lista_cabecera_comprobante_entregable_estiba($cod_empresa,$fecha_inicio,$fecha_fin,$empresa_id,$centro_id,$area_id,$banco_id,$operacion_id,$moneda_id);
+                        if($operacion_id=='CONTRATO_INTERMEDIO'){
+                            $listadatos         =   $this->con_lista_cabecera_comprobante_entregable_contrato_intermedio($cod_empresa,$fecha_inicio,$fecha_fin,$empresa_id,$centro_id,$area_id,$banco_id,$operacion_id,$moneda_id);
+                        }else{
+                            if (in_array($operacion_id, $array_canjes)) {
+                                $categoria_id       =   $this->con_categoria_canje($operacion_id);
+                                $listadatos         =   $this->con_lista_cabecera_comprobante_entregable_estiba($cod_empresa,$fecha_inicio,$fecha_fin,$empresa_id,$centro_id,$area_id,$banco_id,$operacion_id,$moneda_id);
+                            }
                         }
                     }
                 }
@@ -275,7 +279,11 @@ class GestionEntregaDocumentoController extends Controller
                         if($operacion_id=='ORDEN_COMPRA_ANTICIPO' || $operacion_id=='CONTRATO_ANTICIPO'){
                             $listadatos         =   $this->con_lista_cabecera_comprobante_entregable_estiba_anticipo($cod_empresa,$fecha_inicio,$fecha_fin,$empresa_id,$centro_id,$area_id,$banco_id,$operacion_id,$moneda_id);
                         }else{
-                            $listadatos         =   $this->con_lista_cabecera_comprobante_entregable_estiba($cod_empresa,$fecha_inicio,$fecha_fin,$empresa_id,$centro_id,$area_id,$banco_id,$operacion_id,$moneda_id);
+                            if($operacion_id=='CONTRATO_INTERMEDIO'){
+                                $listadatos         =   $this->con_lista_cabecera_comprobante_entregable_contrato_intermedio($cod_empresa,$fecha_inicio,$fecha_fin,$empresa_id,$centro_id,$area_id,$banco_id,$operacion_id,$moneda_id);
+                            }else{
+                                $listadatos         =   $this->con_lista_cabecera_comprobante_entregable_estiba($cod_empresa,$fecha_inicio,$fecha_fin,$empresa_id,$centro_id,$area_id,$banco_id,$operacion_id,$moneda_id);
+                            }
                         }
                     }
                 }
