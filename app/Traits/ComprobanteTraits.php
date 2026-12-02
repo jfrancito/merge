@@ -1167,6 +1167,72 @@ trait ComprobanteTraits
 
     }
 
+    private function con_lista_cabecera_comprobante_entregable_contrato_intermedio($cliente_id, $fecha_inicio, $fecha_fin, $empresa_id, $centro_id, $area_id, $banco_id, $operacion_id, $moneda_id)
+    {
+        $array_usuarios = SGDUsuario::Area($area_id)
+            ->whereNotNull('COD_CATEGORIA_AREA')
+            ->pluck('COD_USUARIO')
+            ->toArray();
+
+        $rol = WEBRol::where('id', '=', Session::get('usuario')->rol_id)->first();
+
+        if ($rol->ind_uc == 1) {
+            $listadatos = DB::table('FE_DOCUMENTO')
+                ->join('FE_REF_ASOC', function ($join) {
+                    $join->on('FE_DOCUMENTO.ID_DOCUMENTO', '=', 'FE_REF_ASOC.LOTE')
+                        ->on('FE_DOCUMENTO.OPERACION', '=', 'FE_REF_ASOC.OPERACION');
+                })
+                ->join('CMP.REFERENCIA_ASOC', 'CMP.REFERENCIA_ASOC.COD_TABLA', '=', 'FE_REF_ASOC.ID_DOCUMENTO')
+                ->join('CMP.DOCUMENTO_CTBLE', function ($join) {
+                    $join->on('CMP.DOCUMENTO_CTBLE.COD_DOCUMENTO_CTBLE', '=', 'CMP.REFERENCIA_ASOC.COD_TABLA_ASOC')
+                        ->where('CMP.REFERENCIA_ASOC.TXT_TABLA_ASOC', '=', 'CMP.DOCUMENTO_CTBLE');
+                })
+                ->where('CMP.REFERENCIA_ASOC.COD_ESTADO', '=', '1')
+                ->where('CMP.DOCUMENTO_CTBLE.COD_EMPR', '=', $empresa_id)
+                ->where('CMP.DOCUMENTO_CTBLE.COD_CATEGORIA_MONEDA', '=', $moneda_id)
+                ->where('FE_DOCUMENTO.COD_CATEGORIA_BANCO', '=', $banco_id)
+                ->where('FE_DOCUMENTO.usuario_pa', '=', Session::get('usuario')->id)
+                ->whereRaw("CAST(FE_DOCUMENTO.fecha_pa  AS DATE) >= ? and CAST(FE_DOCUMENTO.fecha_pa  AS DATE) <= ?", [$fecha_inicio, $fecha_fin])
+                ->where('FE_DOCUMENTO.COD_ESTADO', 'ETM0000000000005')
+                ->whereRaw('CAST(FE_DOCUMENTO.TOTAL_VENTA_ORIG AS FLOAT) = CAST(CMP.DOCUMENTO_CTBLE.CAN_TOTAL AS FLOAT)')
+                ->where('FE_DOCUMENTO.OPERACION', $operacion_id)
+                ->where(function ($query) {
+                    $query->where('FOLIO', '=', '');
+                    $query->orWhereNull('FOLIO');
+                })
+                ->selectRaw('DISTINCT FE_DOCUMENTO.*, CMP.DOCUMENTO_CTBLE.*')
+                ->get();
+        } else {
+            $listadatos = DB::table('FE_DOCUMENTO')
+                ->join('FE_REF_ASOC', function ($join) {
+                    $join->on('FE_DOCUMENTO.ID_DOCUMENTO', '=', 'FE_REF_ASOC.LOTE')
+                        ->on('FE_DOCUMENTO.OPERACION', '=', 'FE_REF_ASOC.OPERACION');
+                })
+                ->join('CMP.REFERENCIA_ASOC', 'CMP.REFERENCIA_ASOC.COD_TABLA', '=', 'FE_REF_ASOC.ID_DOCUMENTO')
+                ->join('CMP.DOCUMENTO_CTBLE', function ($join) {
+                    $join->on('CMP.DOCUMENTO_CTBLE.COD_DOCUMENTO_CTBLE', '=', 'CMP.REFERENCIA_ASOC.COD_TABLA_ASOC')
+                        ->where('CMP.REFERENCIA_ASOC.TXT_TABLA_ASOC', '=', 'CMP.DOCUMENTO_CTBLE');
+                })
+                ->where('CMP.REFERENCIA_ASOC.COD_ESTADO', '=', '1')
+                ->where('CMP.DOCUMENTO_CTBLE.COD_EMPR', '=', $empresa_id)
+                ->where('CMP.DOCUMENTO_CTBLE.COD_CATEGORIA_MONEDA', '=', $moneda_id)
+                ->where('FE_DOCUMENTO.COD_CATEGORIA_BANCO', '=', $banco_id)
+                ->whereRaw("CAST(FE_DOCUMENTO.fecha_pa  AS DATE) >= ? and CAST(FE_DOCUMENTO.fecha_pa  AS DATE) <= ?", [$fecha_inicio, $fecha_fin])
+                ->whereIn('CMP.DOCUMENTO_CTBLE.COD_USUARIO_CREA_AUD', $array_usuarios)
+                ->where('FE_DOCUMENTO.COD_ESTADO', 'ETM0000000000005')
+                ->whereRaw('CAST(FE_DOCUMENTO.TOTAL_VENTA_ORIG AS FLOAT) = CAST(CMP.DOCUMENTO_CTBLE.CAN_TOTAL AS FLOAT)')
+                ->where(function ($query) {
+                    $query->where('FOLIO', '=', '');
+                    $query->orWhereNull('FOLIO');
+                })
+                ->where('FE_DOCUMENTO.OPERACION', $operacion_id)
+                ->selectRaw('DISTINCT FE_DOCUMENTO.*, CMP.DOCUMENTO_CTBLE.*')
+                ->get();
+        }
+
+        return $listadatos;
+    }
+
 
     private function con_lista_cabecera_comprobante_entregable_estiba_anticipo($cliente_id, $fecha_inicio, $fecha_fin, $empresa_id, $centro_id, $area_id, $banco_id, $operacion_id, $moneda_id)
     {
