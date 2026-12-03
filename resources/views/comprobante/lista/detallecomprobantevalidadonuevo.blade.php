@@ -88,7 +88,77 @@
 
           </div>
 
+          <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+              <div class="panel panel-default panel-contrast">
+                <div class="panel-heading" style="background: #1d3a6d; color: #fff;">
+                  HISTORIAL DE DESPACHOS REALIZADOS ({{ count($despachos) }})
+                </div>
+                <div class="panel-body panel-body-contrast">
+                  @if(count($despachos) > 0)
+                    @foreach($despachos as $despacho)
+                      <div class="panel panel-default" style="margin-bottom: 15px;">
+                        <div class="panel-heading" style="display: flex; justify-content: space-between; align-items: center;">
+                          <strong>Despacho #{{ $despacho->NRO_DESPACHO }}</strong>
+                          <span class="text-muted">
+                            {{ $despacho->FECHA_DESPACHO ? date('d/m/Y H:i', strtotime($despacho->FECHA_DESPACHO)) : '-' }}
+                          </span>
+                        </div>
+                        <div class="panel-body">
+                          @if(!empty($despacho->OBSERVACION))
+                            <p style="margin-bottom: 12px;"><strong>Observación:</strong> {{ $despacho->OBSERVACION }}</p>
+                          @endif
 
+                          @php
+                            $productosDespacho = $despachoDetalles->get($despacho->ID, collect());
+                            $archivosDespacho = $despachoArchivos->get($despacho->ID, collect());
+                          @endphp
+
+                          @if(count($productosDespacho) > 0)
+                            <div class="table-responsive" style="margin-bottom: 12px;">
+                              <table class="table table-condensed table-striped table-bordered" style="margin-bottom: 0;">
+                                <thead>
+                                  <tr>
+                                    <th>Producto</th>
+                                    <th class="text-right" style="width: 180px;">Cantidad Despachada</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  @foreach($productosDespacho as $prod)
+                                    <tr>
+                                      <td>{{ $prod->TXT_PRODUCTO }}</td>
+                                      <td class="text-right">{{ number_format((float)$prod->CANTIDAD_DESPACHADA, 2) }}</td>
+                                    </tr>
+                                  @endforeach
+                                </tbody>
+                              </table>
+                            </div>
+                          @else
+                            <p class="text-muted" style="margin-bottom: 12px;">No hay productos registrados para este despacho.</p>
+                          @endif
+
+                          @if(count($archivosDespacho) > 0)
+                            <div>
+                              @foreach($archivosDespacho as $archivo)
+                                <a href="{{ route('descargar-archivo-despacho-oc', ['idDocumento' => $archivo->ID_DOCUMENTO, 'despachoId' => $archivo->DESPACHO_ID, 'tipoArchivo' => $archivo->TIPO_ARCHIVO]) }}"
+                                   class="btn btn-sm btn-danger"
+                                   style="margin-right: 6px; margin-bottom: 4px;">
+                                  <i class="mdi mdi-file-pdf"></i>
+                                  {{ $archivo->DESCRIPCION_ARCHIVO ?: $archivo->NOMBRE_ARCHIVO }}
+                                </a>
+                              @endforeach
+                            </div>
+                          @endif
+                        </div>
+                      </div>
+                    @endforeach
+                  @else
+                    <p class="text-muted" style="margin-bottom: 0;">No se han registrado despachos para esta orden de compra.</p>
+                  @endif
+                </div>
+              </div>
+            </div>
+          </div>
 
         </div>
 </div>

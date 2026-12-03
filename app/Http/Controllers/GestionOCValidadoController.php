@@ -1486,10 +1486,36 @@ class GestionOCValidadoController extends Controller
         ///////////////////ANTICIPO MERGE
         //dd($archivospdf);
         //dd($archivos);
+
+        $despachos = DB::table('FE_DESPACHO_OC')
+            ->select('ID', 'NRO_DESPACHO', 'FECHA_DESPACHO', 'OBSERVACION')
+            ->where('ID_DOCUMENTO', $idoc)
+            ->where('ACTIVO', 1)
+            ->orderBy('NRO_DESPACHO', 'DESC')
+            ->get();
+
+        $despachoDetalles = DB::table('FE_DESPACHO_OC_DETALLE')
+            ->select('DESPACHO_ID', 'TXT_PRODUCTO', 'CANTIDAD_DESPACHADA')
+            ->where('ID_DOCUMENTO', $idoc)
+            ->where('ACTIVO', 1)
+            ->get()
+            ->groupBy('DESPACHO_ID');
+
+        $despachoArchivos = DB::table('ARCHIVOS')
+            ->select('ID_DOCUMENTO', 'DESPACHO_ID', 'TIPO_ARCHIVO', 'DESCRIPCION_ARCHIVO', 'NOMBRE_ARCHIVO', 'URL_ARCHIVO')
+            ->where('ID_DOCUMENTO', $idoc)
+            ->whereNotNull('DESPACHO_ID')
+            ->where('ACTIVO', 1)
+            ->get()
+            ->groupBy('DESPACHO_ID');
+
         return View::make('comprobante/registrocomprobantevalidado',
                          [
                             'ordencompra'           =>  $ordencompra,
                             'lista_anticipo_merge'           =>  $lista_anticipo_merge,
+                            'despachos'             =>  $despachos,
+                            'despachoDetalles'      =>  $despachoDetalles,
+                            'despachoArchivos'      =>  $despachoArchivos,
 
                             'archivospdf'           =>  $archivospdf,
                             'ordeningreso'          =>  $ordeningreso,
@@ -2198,6 +2224,49 @@ class GestionOCValidadoController extends Controller
 
     }
 
+    public function actionDescargarArchivoDespachoOC($idDocumento, $despachoId, $tipoArchivo)
+    {
+        $archivo = DB::table('ARCHIVOS')
+            ->where('ID_DOCUMENTO', $idDocumento)
+            ->where('DESPACHO_ID', $despachoId)
+            ->where('TIPO_ARCHIVO', $tipoArchivo)
+            ->where('ACTIVO', 1)
+            ->first();
 
+        if (!$archivo || empty($archivo->URL_ARCHIVO)) {
+            abort(404, 'Archivo no encontrado.');
+        }
+
+        $ruta = str_replace('\\', '/', $archivo->URL_ARCHIVO);
+        if (!file_exists($ruta) && file_exists(base_path($ruta))) {
+            $ruta = base_path($ruta);
+        } elseif (!file_exists($ruta) && file_exists(public_path($ruta))) {
+            $ruta = public_path($ruta);
+        }
+
+        if (is_readable($ruta)) {
+            return response()->download($ruta, $archivo->NOMBRE_ARCHIVO);
+        }
+
+        $fileHandle = @fopen($ruta, 'rb');
+        if ($fileHandle === false) {
+            abort(404, 'No se puede leer el archivo: ' . $ruta);
+        }
+
+        return response()->stream(function () use ($fileHandle) {
+            while (!feof($fileHandle)) {
+                echo fread($fileHandle, 8192);
+                ob_flush();
+                flush();
+            }
+            fclose($fileHandle);
+        }, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $archivo->NOMBRE_ARCHIVO . '"',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Pragma' => 'public',
+            'Expires' => '0',
+        ]);
+    }
 
 }

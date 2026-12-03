@@ -613,6 +613,7 @@ Route::group(['middleware' => ['authaw']], function () {
 	Route::any('/gestion-de-oc-validado-proveedores/{idopcion}', 'GestionOCValidadoController@actionListarOCValidado');
 	Route::any('/gestion-de-oc-validado-excel-detallado/{fecha_inicio}/{fecha_fin}/{proveedor_id}/{estado_id}/{operacion_id}/{filtrofecha_id}/{idopcion}/{sede_id?}', 'GestionOCValidadoController@actionGestionOCValidadoExcelDetallado');
 	Route::any('/detalle-comprobante-oc-validado/{idopcion}/{linea}/{prefijo}/{idordencompra}', 'GestionOCValidadoController@actionDetalleComprobanteOCValidado');
+	Route::get('/descargar-archivo-despacho-oc/{idDocumento}/{despachoId}/{tipoArchivo}', 'GestionOCValidadoController@actionDescargarArchivoDespachoOC')->name('descargar-archivo-despacho-oc');
 	Route::any('/gestion-de-historial-comprobantes/{idopcion}', 'GestionOCValidadoController@actionListarOCHistorial');
 	Route::any('/ajax-buscar-documento-fe', 'GestionOCValidadoController@actionListarAjaxBuscarDocumento');
 	Route::any('/ajax-buscar-documento-fe-historial', 'GestionOCValidadoController@actionListarAjaxBuscarDocumentoHistorial');
