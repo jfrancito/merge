@@ -10662,6 +10662,26 @@ trait ComprobanteTraits
 
     }
 
+    private function con_lista_cabecera_comprobante_entregable_contrato_intermedio_modal_moneda_union($folio, $moneda_id)
+    {
+        $listadatos = DB::table('FE_DOCUMENTO')
+            ->join('FE_REF_ASOC', 'FE_DOCUMENTO.ID_DOCUMENTO', '=', 'FE_REF_ASOC.LOTE')
+            ->join('CMP.REFERENCIA_ASOC', 'CMP.REFERENCIA_ASOC.COD_TABLA', '=', 'FE_REF_ASOC.ID_DOCUMENTO')
+            ->join('CMP.DOCUMENTO_CTBLE', function ($join) {
+                $join->on('CMP.DOCUMENTO_CTBLE.COD_DOCUMENTO_CTBLE', '=', 'CMP.REFERENCIA_ASOC.COD_TABLA_ASOC')
+                    ->where('CMP.REFERENCIA_ASOC.TXT_TABLA_ASOC', '=', 'CMP.DOCUMENTO_CTBLE');
+            })
+            ->where('CMP.REFERENCIA_ASOC.COD_ESTADO', 1)
+            ->whereRaw('CAST(FE_DOCUMENTO.TOTAL_VENTA_ORIG AS FLOAT) = CAST(CMP.DOCUMENTO_CTBLE.CAN_TOTAL AS FLOAT)')
+            ->where('FE_DOCUMENTO.FOLIO', $folio)
+            ->where('CMP.DOCUMENTO_CTBLE.COD_CATEGORIA_MONEDA', '=', $moneda_id)
+            ->where('FE_DOCUMENTO.OPERACION', 'CONTRATO_INTERMEDIO')
+            ->selectRaw('DISTINCT FE_DOCUMENTO.*, CMP.DOCUMENTO_CTBLE.*')
+            ->get();
+
+        return $listadatos;
+    }
+
     private function con_lista_cabecera_comprobante_entregable_anticipo_estiba_modal_moneda_union($folio, $moneda_id)
     {
 
