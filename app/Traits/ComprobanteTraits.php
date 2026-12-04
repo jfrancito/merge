@@ -4940,6 +4940,16 @@ trait ComprobanteTraits
             ->pluck('COD_USUARIO')
             ->toArray();
 
+        //KAREN QUE LO JOSE CASTRO
+        if (Session::get('usuario')->name == 'KRUIZGAR') {
+            array_push($array_usuarios, 'JCASTROV');
+        }
+        //SI ES JOSE QUE LO VEA KAREN
+        if (Session::get('usuario')->name == 'JCASTROV') {
+            array_push($array_usuarios, 'KRUIZGAR');
+        }
+
+
         $usuario_id = Session::get('usuario')->id;
         $array_jefes = $this->array_usuario_jefes();
 
@@ -10904,6 +10914,18 @@ trait ComprobanteTraits
         $array_usuarios = SGDUsuario::whereIn('COD_TRABAJADOR', $array_trabajadores)
             ->pluck('COD_USUARIO')
             ->toArray();
+
+
+        //KAREN QUE LO JOSE CASTRO
+        if (Session::get('usuario')->name == 'KRUIZGAR') {
+            array_push($array_usuarios, 'JCASTROV');
+        }
+        //SI ES JOSE QUE LO VEA KAREN
+        if (Session::get('usuario')->name == 'JCASTROV') {
+            array_push($array_usuarios, 'KRUIZGAR');
+        }
+
+
         $estado_no = 'ETM0000000000006';
 
         if (Session::get('usuario')->id == '1CIX00000001') {
@@ -10988,6 +11010,17 @@ trait ComprobanteTraits
             ->pluck('COD_USUARIO')
             ->toArray();
         $estado_no = 'ETM0000000000006';
+
+        //KAREN QUE LO JOSE CASTRO
+        if (Session::get('usuario')->name == 'KRUIZGAR') {
+            array_push($array_usuarios, 'JCASTROV');
+        }
+        //SI ES JOSE QUE LO VEA KAREN
+        if (Session::get('usuario')->name == 'JCASTROV') {
+            array_push($array_usuarios, 'KRUIZGAR');
+        }
+
+
 
         if (Session::get('usuario')->id == '1CIX00000001') {
 
