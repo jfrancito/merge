@@ -258,7 +258,8 @@ $(document).ready(function(){
                 total                       = parseFloat($(this).attr('data_total'));
                 total_atendido              = parseFloat($(this).attr('data_total_atendido'));
                 if($(check).is(':checked')){
-                    if(atender > (total-total_atendido)){
+                    var disponible = parseFloat((total - total_atendido).toFixed(2));
+                    if(atender > disponible){
                         mensaje = 'Documento ' +data_requerimiento_id + ' supera lo que puede atender';
                     }
                 }
