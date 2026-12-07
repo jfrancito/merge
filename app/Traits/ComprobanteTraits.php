@@ -9917,6 +9917,7 @@ trait ComprobanteTraits
 
         $oi = DB::table('CMP.ORDEN')
             ->join('CMP.REFERENCIA_ASOC', 'CMP.ORDEN.COD_ORDEN', '=', 'CMP.REFERENCIA_ASOC.COD_TABLA_ASOC')
+            ->where('CMP.ORDEN.COD_CATEGORIA_ESTADO_ORDEN', '=', 'EOR0000000000003')
             ->select(DB::raw('REFERENCIA_ASOC.*'))
             ->whereIn('COD_CATEGORIA_TIPO_ORDEN', ['TOR0000000000002']);
 
@@ -9994,6 +9995,7 @@ trait ComprobanteTraits
         $oi = DB::table('CMP.ORDEN')
             ->join('CMP.REFERENCIA_ASOC', 'CMP.ORDEN.COD_ORDEN', '=', 'CMP.REFERENCIA_ASOC.COD_TABLA_ASOC')
             ->where('REFERENCIA_ASOC.COD_ESTADO', '=', '1')
+            ->where('CMP.ORDEN.COD_CATEGORIA_ESTADO_ORDEN', '=', 'EOR0000000000003')
             ->select(DB::raw('REFERENCIA_ASOC.*'))
             ->whereIn('COD_CATEGORIA_TIPO_ORDEN', ['TOR0000000000002']);
 
@@ -10041,6 +10043,7 @@ trait ComprobanteTraits
         $oi = DB::table('CMP.ORDEN')
             ->join('CMP.REFERENCIA_ASOC', 'CMP.ORDEN.COD_ORDEN', '=', 'CMP.REFERENCIA_ASOC.COD_TABLA_ASOC')
             ->where('REFERENCIA_ASOC.COD_ESTADO', '=', '1')
+            ->where('CMP.ORDEN.COD_CATEGORIA_ESTADO_ORDEN', '=', 'EOR0000000000003')
             ->select(DB::raw('REFERENCIA_ASOC.*'))
             ->whereIn('COD_CATEGORIA_TIPO_ORDEN', ['TOR0000000000002']);
 
@@ -10475,6 +10478,7 @@ trait ComprobanteTraits
 
         $oi = DB::table('CMP.ORDEN')
             ->join('CMP.REFERENCIA_ASOC', 'CMP.ORDEN.COD_ORDEN', '=', 'CMP.REFERENCIA_ASOC.COD_TABLA_ASOC')
+            ->where('CMP.ORDEN.COD_CATEGORIA_ESTADO_ORDEN', '=', 'EOR0000000000003')
             ->select(DB::raw('REFERENCIA_ASOC.*'))
             ->whereIn('COD_CATEGORIA_TIPO_ORDEN', ['TOR0000000000002']);
 
