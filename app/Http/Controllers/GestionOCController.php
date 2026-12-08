@@ -2970,7 +2970,7 @@ class GestionOCController extends Controller
 
         $nombreArchivoBuscado = $liquidacion->COD_EMPR_EMISOR . '-04-' . $liquidacion->NRO_SERIE . '-' . $liquidacion->NRO_DOC . '.xml';
 
-
+        //dd($nombreArchivoBuscado);
         if ($ordenpago->COD_CENTRO == 'CEN0000000000004' or $ordenpago->COD_CENTRO == 'CEN0000000000006') {
             if ($ordenpago->COD_CENTRO == 'CEN0000000000006') {
                 $sourceFile = '\\\\10.1.9.43\\cpe\\Liquidacion\\' . $nombreArchivoBuscado;
