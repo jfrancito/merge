@@ -822,6 +822,9 @@ class GestionOCValidadoController extends Controller
 
         $fecha_entrega_c = '';
         $peso_entrega_c = 0;
+        $contrato_anticipo = null;
+        $detalles_contrato = collect();
+        $pagos_contrato = [];
 
         if ($contrato_pago) {
             if ($contrato_pago->IND_CONTRATO == 'C') {
