@@ -19,7 +19,7 @@
 <div class="form-group">
   <label class="col-sm-3 control-label">Usario Contacto:</label>
   <div class="col-sm-6">
-  <input type="text" disabled class="form-control control input-sm" value="{{$trabajador->TXT_APE_PATERNO}} {{$trabajador->TXT_APE_MATERNO}} {{$trabajador->TXT_NOMBRES}}">
+  <input type="text" disabled class="form-control control input-sm" value="{{ isset($trabajador) ? $trabajador->TXT_APE_PATERNO . ' ' . $trabajador->TXT_APE_MATERNO . ' ' . $trabajador->TXT_NOMBRES : '' }}">
   </div>
 </div>
 
