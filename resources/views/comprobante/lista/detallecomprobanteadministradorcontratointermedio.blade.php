@@ -264,7 +264,7 @@
 
                                             </label>
                                             <div class="col-sm-12 abajocaja" >
-                                                <input type="text" name="ctadetraccion" id='ctadetraccion' class="form-control control input-sm cuentanumero" value = '{{$empresa->TXT_DETRACCION}}'>
+                                                <input type="text" name="ctadetraccion" id='ctadetraccion' class="form-control control input-sm cuentanumero" value = '{{ isset($empresa->TXT_DETRACCION) ? $empresa->TXT_DETRACCION : '' }}'>
                                             </div>
                                           </div>
                                         </div>
