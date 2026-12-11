@@ -12892,8 +12892,8 @@ trait ComprobanteTraits
 
     private function con_validar_documento_proveedor_contrato_intermedio($documento_asociados, $documento_top, $fedocumento, $detallefedocumento, $idoc)
     {
-        $ind_ruc = 1;
-        $ind_rz = 1;
+        $ind_ruc = 0;
+        $ind_rz = 0;
         $ind_moneda = 0;
         $ind_total = 0;
         $ind_cantidaditem = 1;
@@ -12905,10 +12905,17 @@ trait ComprobanteTraits
         if (empty($empresa_contrato)) {
             $empresa_contrato = STDEmpresa::where('NOM_EMPR', 'like', '%FULL LOGISTICS%')->first();
         }
-        if (!empty($empresa_contrato)) {
-            if ($empresa_contrato->NRO_DOCUMENTO == $fedocumento->RUC_PROVEEDOR) {
-                $ind_ruc = 1;
-            }
+        if (!empty($empresa_contrato) && trim($empresa_contrato->NRO_DOCUMENTO) == trim($fedocumento->RUC_PROVEEDOR)) {
+            $ind_ruc = 1;
+        } else {
+            $ind_errototal = 0;
+        }
+
+        // Validar Razón Social
+        if ($documento_top && strtoupper(trim($documento_top->TXT_EMPR_EMISOR)) == strtoupper(trim($fedocumento->RZ_PROVEEDOR))) {
+            $ind_rz = 1;
+        } else {
+            $ind_errototal = 0;
         }
 
         // Moneda

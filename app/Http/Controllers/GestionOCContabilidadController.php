@@ -1138,10 +1138,9 @@ class GestionOCContabilidadController extends Controller
 
                     foreach ($cabeceras as $cabecera) {
 
-                        /*
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
-                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                 ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                 ->where('COD_ESTADO', '=', 1)
                                 ->where('TXT_GLOSA', 'LIKE', '%COMPRA%')
@@ -1152,7 +1151,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'DEDUCCION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'LIKE', '%DEDUCCION%')
@@ -1163,7 +1162,7 @@ class GestionOCContabilidadController extends Controller
 
                                 if (stripos($cabecera['TXT_GLOSA'], 'PERCEPCION')) {
 
-                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                         ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                         ->where('COD_ESTADO', '=', 1)
                                         ->where('TXT_GLOSA', 'LIKE', '%PERCEPCION%')
@@ -1174,7 +1173,7 @@ class GestionOCContabilidadController extends Controller
 
                                     if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION') === false) {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -1184,7 +1183,7 @@ class GestionOCContabilidadController extends Controller
 
                                     } else {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'LIKE', "%REVERSION%")
@@ -1200,7 +1199,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -1215,7 +1214,7 @@ class GestionOCContabilidadController extends Controller
 
                         } else {
                             break;
-                        }*/
+                        }
 
                         $COD_ASIENTO = $cabecera['COD_ASIENTO'];
                         $COD_EMPR = $cabecera['COD_EMPR'];
@@ -2834,10 +2833,9 @@ class GestionOCContabilidadController extends Controller
 
                     foreach ($cabeceras as $cabecera) {
 
-                        /*
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
-                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                 ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                 ->where('COD_ESTADO', '=', 1)
                                 ->where('TXT_GLOSA', 'LIKE', '%COMPRA%')
@@ -2848,7 +2846,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'DEDUCCION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'LIKE', '%DEDUCCION%')
@@ -2859,7 +2857,7 @@ class GestionOCContabilidadController extends Controller
 
                                 if (stripos($cabecera['TXT_GLOSA'], 'PERCEPCION')) {
 
-                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                         ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                         ->where('COD_ESTADO', '=', 1)
                                         ->where('TXT_GLOSA', 'LIKE', '%PERCEPCION%')
@@ -2870,7 +2868,7 @@ class GestionOCContabilidadController extends Controller
 
                                     if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION') === false) {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -2880,7 +2878,7 @@ class GestionOCContabilidadController extends Controller
 
                                     } else {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'LIKE', "%REVERSION%")
@@ -2896,7 +2894,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -2911,7 +2909,7 @@ class GestionOCContabilidadController extends Controller
 
                         } else {
                             break;
-                        }*/
+                        }
 
                         $COD_ASIENTO = $cabecera['COD_ASIENTO'];
                         $COD_EMPR = $cabecera['COD_EMPR'];
@@ -4231,10 +4229,9 @@ class GestionOCContabilidadController extends Controller
 
                     foreach ($cabeceras as $cabecera) {
 
-                        /*
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
-                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                 ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                 ->where('COD_ESTADO', '=', 1)
                                 ->where('TXT_GLOSA', 'LIKE', '%COMPRA%')
@@ -4245,7 +4242,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'DEDUCCION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'LIKE', '%DEDUCCION%')
@@ -4256,7 +4253,7 @@ class GestionOCContabilidadController extends Controller
 
                                 if (stripos($cabecera['TXT_GLOSA'], 'PERCEPCION')) {
 
-                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                         ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                         ->where('COD_ESTADO', '=', 1)
                                         ->where('TXT_GLOSA', 'LIKE', '%PERCEPCION%')
@@ -4267,7 +4264,7 @@ class GestionOCContabilidadController extends Controller
 
                                     if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION') === false) {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -4277,7 +4274,7 @@ class GestionOCContabilidadController extends Controller
 
                                     } else {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'LIKE', "%REVERSION%")
@@ -4293,7 +4290,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -4308,7 +4305,7 @@ class GestionOCContabilidadController extends Controller
 
                         } else {
                             break;
-                        }*/
+                        }
 
                         $COD_ASIENTO = $cabecera['COD_ASIENTO'];
                         $COD_EMPR = $cabecera['COD_EMPR'];
@@ -4647,10 +4644,9 @@ class GestionOCContabilidadController extends Controller
 
                     foreach ($cabeceras as $cabecera) {
 
-                        /*
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
-                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                 ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                 ->where('COD_ESTADO', '=', 1)
                                 ->where('TXT_GLOSA', 'LIKE', '%COMPRA%')
@@ -4661,7 +4657,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'DEDUCCION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'LIKE', '%DEDUCCION%')
@@ -4672,7 +4668,7 @@ class GestionOCContabilidadController extends Controller
 
                                 if (stripos($cabecera['TXT_GLOSA'], 'PERCEPCION')) {
 
-                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                         ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                         ->where('COD_ESTADO', '=', 1)
                                         ->where('TXT_GLOSA', 'LIKE', '%PERCEPCION%')
@@ -4683,7 +4679,7 @@ class GestionOCContabilidadController extends Controller
 
                                     if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION') === false) {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -4693,7 +4689,7 @@ class GestionOCContabilidadController extends Controller
 
                                     } else {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'LIKE', "%REVERSION%")
@@ -4709,7 +4705,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -4724,7 +4720,7 @@ class GestionOCContabilidadController extends Controller
 
                         } else {
                             break;
-                        }*/
+                        }
 
                         $COD_ASIENTO = $cabecera['COD_ASIENTO'];
                         $COD_EMPR = $cabecera['COD_EMPR'];
@@ -5453,10 +5449,9 @@ class GestionOCContabilidadController extends Controller
 
                     foreach ($cabeceras as $cabecera) {
 
-                        /*
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
-                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                 ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                 ->where('COD_ESTADO', '=', 1)
                                 ->where('TXT_GLOSA', 'LIKE', '%COMPRA%')
@@ -5467,7 +5462,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'DEDUCCION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'LIKE', '%DEDUCCION%')
@@ -5478,7 +5473,7 @@ class GestionOCContabilidadController extends Controller
 
                                 if (stripos($cabecera['TXT_GLOSA'], 'PERCEPCION')) {
 
-                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                         ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                         ->where('COD_ESTADO', '=', 1)
                                         ->where('TXT_GLOSA', 'LIKE', '%PERCEPCION%')
@@ -5489,7 +5484,7 @@ class GestionOCContabilidadController extends Controller
 
                                     if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION') === false) {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -5499,7 +5494,7 @@ class GestionOCContabilidadController extends Controller
 
                                     } else {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'LIKE', "%REVERSION%")
@@ -5515,7 +5510,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -5530,7 +5525,7 @@ class GestionOCContabilidadController extends Controller
 
                         } else {
                             break;
-                        }*/
+                        }
 
                         $COD_ASIENTO = $cabecera['COD_ASIENTO'];
                         $COD_EMPR = $cabecera['COD_EMPR'];
@@ -7794,10 +7789,9 @@ class GestionOCContabilidadController extends Controller
 
                     foreach ($cabeceras as $cabecera) {
 
-                        /*
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
-                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                 ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                 ->where('COD_ESTADO', '=', 1)
                                 ->where('TXT_GLOSA', 'LIKE', '%COMPRA%')
@@ -7808,7 +7802,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'DEDUCCION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'LIKE', '%DEDUCCION%')
@@ -7819,7 +7813,7 @@ class GestionOCContabilidadController extends Controller
 
                                 if (stripos($cabecera['TXT_GLOSA'], 'PERCEPCION')) {
 
-                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                         ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                         ->where('COD_ESTADO', '=', 1)
                                         ->where('TXT_GLOSA', 'LIKE', '%PERCEPCION%')
@@ -7830,7 +7824,7 @@ class GestionOCContabilidadController extends Controller
 
                                     if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION') === false) {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -7840,7 +7834,7 @@ class GestionOCContabilidadController extends Controller
 
                                     } else {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'LIKE', "%REVERSION%")
@@ -7856,7 +7850,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -7871,7 +7865,7 @@ class GestionOCContabilidadController extends Controller
 
                         } else {
                             break;
-                        }*/
+                        }
 
                         $COD_ASIENTO = $cabecera['COD_ASIENTO'];
                         $COD_EMPR = $cabecera['COD_EMPR'];
@@ -8758,10 +8752,9 @@ class GestionOCContabilidadController extends Controller
 
                     foreach ($cabeceras as $cabecera) {
 
-                        /*
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
-                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                 ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                 ->where('COD_ESTADO', '=', 1)
                                 ->where('TXT_GLOSA', 'LIKE', '%COMPRA%')
@@ -8772,7 +8765,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'DEDUCCION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'LIKE', '%DEDUCCION%')
@@ -8783,7 +8776,7 @@ class GestionOCContabilidadController extends Controller
 
                                 if (stripos($cabecera['TXT_GLOSA'], 'PERCEPCION')) {
 
-                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                         ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                         ->where('COD_ESTADO', '=', 1)
                                         ->where('TXT_GLOSA', 'LIKE', '%PERCEPCION%')
@@ -8794,7 +8787,7 @@ class GestionOCContabilidadController extends Controller
 
                                     if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION') === false) {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -8804,7 +8797,7 @@ class GestionOCContabilidadController extends Controller
 
                                     } else {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'LIKE', "%REVERSION%")
@@ -8820,7 +8813,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -8835,7 +8828,7 @@ class GestionOCContabilidadController extends Controller
 
                         } else {
                             break;
-                        }*/
+                        }
 
                         $COD_ASIENTO = $cabecera['COD_ASIENTO'];
                         $COD_EMPR = $cabecera['COD_EMPR'];
@@ -9546,10 +9539,9 @@ class GestionOCContabilidadController extends Controller
 
                     foreach ($cabeceras as $cabecera) {
 
-                        /*
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
-                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                 ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                 ->where('COD_ESTADO', '=', 1)
                                 ->where('TXT_GLOSA', 'LIKE', '%COMPRA%')
@@ -9560,7 +9552,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'DEDUCCION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'LIKE', '%DEDUCCION%')
@@ -9571,7 +9563,7 @@ class GestionOCContabilidadController extends Controller
 
                                 if (stripos($cabecera['TXT_GLOSA'], 'PERCEPCION')) {
 
-                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                         ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                         ->where('COD_ESTADO', '=', 1)
                                         ->where('TXT_GLOSA', 'LIKE', '%PERCEPCION%')
@@ -9582,7 +9574,7 @@ class GestionOCContabilidadController extends Controller
 
                                     if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION') === false) {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -9592,7 +9584,7 @@ class GestionOCContabilidadController extends Controller
 
                                     } else {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'LIKE', "%REVERSION%")
@@ -9608,7 +9600,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -9623,7 +9615,7 @@ class GestionOCContabilidadController extends Controller
 
                         } else {
                             break;
-                        }*/
+                        }
 
                         $COD_ASIENTO = $cabecera['COD_ASIENTO'];
                         $COD_EMPR = $cabecera['COD_EMPR'];
@@ -10571,10 +10563,9 @@ class GestionOCContabilidadController extends Controller
 
                     foreach ($cabeceras as $cabecera) {
 
-                        /*
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
-                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                 ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                 ->where('COD_ESTADO', '=', 1)
                                 ->where('TXT_GLOSA', 'LIKE', '%COMPRA%')
@@ -10585,7 +10576,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'DEDUCCION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'LIKE', '%DEDUCCION%')
@@ -10596,7 +10587,7 @@ class GestionOCContabilidadController extends Controller
 
                                 if (stripos($cabecera['TXT_GLOSA'], 'PERCEPCION')) {
 
-                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                         ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                         ->where('COD_ESTADO', '=', 1)
                                         ->where('TXT_GLOSA', 'LIKE', '%PERCEPCION%')
@@ -10607,7 +10598,7 @@ class GestionOCContabilidadController extends Controller
 
                                     if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION') === false) {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -10617,7 +10608,7 @@ class GestionOCContabilidadController extends Controller
 
                                     } else {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'LIKE', "%REVERSION%")
@@ -10633,7 +10624,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -10648,7 +10639,7 @@ class GestionOCContabilidadController extends Controller
 
                         } else {
                             break;
-                        }*/
+                        }
 
                         $COD_ASIENTO = $cabecera['COD_ASIENTO'];
                         $COD_EMPR = $cabecera['COD_EMPR'];
@@ -11415,10 +11406,9 @@ class GestionOCContabilidadController extends Controller
 
                     foreach ($cabeceras as $cabecera) {
 
-                        /*
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
-                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                 ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                 ->where('COD_ESTADO', '=', 1)
                                 ->where('TXT_GLOSA', 'LIKE', '%COMPRA%')
@@ -11429,7 +11419,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'DEDUCCION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'LIKE', '%DEDUCCION%')
@@ -11440,7 +11430,7 @@ class GestionOCContabilidadController extends Controller
 
                                 if (stripos($cabecera['TXT_GLOSA'], 'PERCEPCION')) {
 
-                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                         ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                         ->where('COD_ESTADO', '=', 1)
                                         ->where('TXT_GLOSA', 'LIKE', '%PERCEPCION%')
@@ -11451,7 +11441,7 @@ class GestionOCContabilidadController extends Controller
 
                                     if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION') === false) {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -11461,7 +11451,7 @@ class GestionOCContabilidadController extends Controller
 
                                     } else {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'LIKE', "%REVERSION%")
@@ -11477,7 +11467,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -11492,7 +11482,7 @@ class GestionOCContabilidadController extends Controller
 
                         } else {
                             break;
-                        }*/
+                        }
 
                         $COD_ASIENTO = $cabecera['COD_ASIENTO'];
                         $COD_EMPR = $cabecera['COD_EMPR'];
@@ -12265,10 +12255,9 @@ class GestionOCContabilidadController extends Controller
 
                     foreach ($cabeceras as $cabecera) {
 
-                        /*
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
-                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                 ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                 ->where('COD_ESTADO', '=', 1)
                                 ->where('TXT_GLOSA', 'LIKE', '%COMPRA%')
@@ -12279,7 +12268,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'DEDUCCION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'LIKE', '%DEDUCCION%')
@@ -12290,7 +12279,7 @@ class GestionOCContabilidadController extends Controller
 
                                 if (stripos($cabecera['TXT_GLOSA'], 'PERCEPCION')) {
 
-                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                    $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                         ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                         ->where('COD_ESTADO', '=', 1)
                                         ->where('TXT_GLOSA', 'LIKE', '%PERCEPCION%')
@@ -12301,7 +12290,7 @@ class GestionOCContabilidadController extends Controller
 
                                     if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION') === false) {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -12311,7 +12300,7 @@ class GestionOCContabilidadController extends Controller
 
                                     } else {
 
-                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                        $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                             ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                             ->where('COD_ESTADO', '=', 1)
                                             ->where('TXT_GLOSA', 'LIKE', "%REVERSION%")
@@ -12327,7 +12316,7 @@ class GestionOCContabilidadController extends Controller
 
                             if (stripos($cabecera['TXT_GLOSA'], 'REPARABLE') and stripos($cabecera['TXT_GLOSA'], 'REVERSION')) {
 
-                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (NOLOCK)'))
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
                                     ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
                                     ->where('COD_ESTADO', '=', 1)
                                     ->where('TXT_GLOSA', 'NOT LIKE', "%REVERSION%")
@@ -12342,7 +12331,7 @@ class GestionOCContabilidadController extends Controller
 
                         } else {
                             break;
-                        }*/
+                        }
 
                         $COD_ASIENTO = $cabecera['COD_ASIENTO'];
                         $COD_EMPR = $cabecera['COD_EMPR'];
