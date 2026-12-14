@@ -654,19 +654,19 @@ $(document).ready(function () {
                 }
                 break;
             case 'IIGV':
-                if (porc_afecto_igv === '10' || porc_afecto_igv === '18') {
+                if (porc_afecto_igv === '10' || porc_afecto_igv === '10.5' || porc_afecto_igv === '18') {
                     alerterrorajax("Selecciono Inafecto no puede tener porcentaje de IGV.");
                     return false;
                 }
                 break;
             case 'EIGV':
-                if (porc_afecto_igv === '10' || porc_afecto_igv === '18') {
+                if (porc_afecto_igv === '10' || porc_afecto_igv === '10.5' || porc_afecto_igv === '18') {
                     alerterrorajax("Selecciono Exonerado no puede tener porcentaje de IGV.");
                     return false;
                 }
                 break;
             default:
-                if (porc_afecto_igv === '10' || porc_afecto_igv === '18' || porc_afecto_igv === '0') {
+                if (porc_afecto_igv === '10' || porc_afecto_igv === '10.5' || porc_afecto_igv === '18' || porc_afecto_igv === '0') {
                     alerterrorajax("No se selecciono afecto IGV no puede ingresar porcentaje de IGV.");
                     return false;
                 }
@@ -790,19 +790,19 @@ $(document).ready(function () {
                 }
                 break;
             case 'IIGV':
-                if (porc_afecto_igv === '10' || porc_afecto_igv === '18') {
+                if (porc_afecto_igv === '10' || porc_afecto_igv === '10.5' || porc_afecto_igv === '18') {
                     alerterrorajax("Selecciono Inafecto no puede tener porcentaje de IGV.");
                     return false;
                 }
                 break;
             case 'EIGV':
-                if (porc_afecto_igv === '10' || porc_afecto_igv === '18') {
+                if (porc_afecto_igv === '10' || porc_afecto_igv === '10.5' || porc_afecto_igv === '18') {
                     alerterrorajax("Selecciono Exonerado no puede tener porcentaje de IGV.");
                     return false;
                 }
                 break;
             default:
-                if (porc_afecto_igv === '10' || porc_afecto_igv === '18' || porc_afecto_igv === '0') {
+                if (porc_afecto_igv === '10' || porc_afecto_igv === '10.5' || porc_afecto_igv === '18' || porc_afecto_igv === '0') {
                     alerterrorajax("No se selecciono afecto IGV no puede ingresar porcentaje de IGV.");
                     return false;
                 }
@@ -1014,21 +1014,22 @@ $(document).ready(function () {
         let numero_comprobante_ref = $("#numero_ref_asiento_reparable").val();
         let glosa_asiento = $("#glosa_asiento_reparable").val();
 
-        let table = $('#asientodetallereparable').DataTable();
+        let totalDebeMN_det = 0, totalHaberMN_det = 0, totalDebeME_det = 0, totalHaberME_det = 0;
+        arrayDetalle.forEach(item => {
+            if (parseInt(item.COD_ESTADO) === 1 && parseInt(item.IND_PRODUCTO) !== 2) {
+                totalDebeMN_det += parseFloat(item.CAN_DEBE_MN) || 0;
+                totalHaberMN_det += parseFloat(item.CAN_HABER_MN) || 0;
+                totalDebeME_det += parseFloat(item.CAN_DEBE_ME) || 0;
+                totalHaberME_det += parseFloat(item.CAN_HABER_ME) || 0;
+            }
+        });
 
-        let totalDebeMN = $(table.column(3).footer()).text().trim();
-        let totalHaberMN = $(table.column(4).footer()).text().trim();
-        let totalDebeME = $(table.column(5).footer()).text().trim();
-        let totalHaberME = $(table.column(6).footer()).text().trim();
-
-        debugger;
-
-        if (totalDebeMN !== totalHaberMN) {
+        if (Math.abs(totalDebeMN_det - totalHaberMN_det) > 0.01) {
             crearNotificacion('El asiento no cuadra verificar los totales de la moneda nacional en el debe y haber');
             return false; // Detiene la ejecución
         }
 
-        if (totalDebeME !== totalHaberME) {
+        if (Math.abs(totalDebeME_det - totalHaberME_det) > 0.01) {
             crearNotificacion('El asiento no cuadra verificar los totales de la moneda extranjera en el debe y haber');
             return false; // Detiene la ejecución
         }
@@ -1082,7 +1083,7 @@ $(document).ready(function () {
                             } else {
                                 base_imponible = base_imponible + parseFloat(item.CAN_DEBE_MN) + parseFloat(item.CAN_HABER_MN);
                             }
-                        } else if (item.COD_ORDEN_REF === '10') {
+                        } else if (item.COD_ORDEN_REF === '10' || item.COD_ORDEN_REF === '10.5') {
                             if (moneda_id_editar !== 'MON0000000000001') {
                                 base_imponible_10 = base_imponible_10 + parseFloat(item.CAN_DEBE_ME) + parseFloat(item.CAN_HABER_ME);
                             } else {
@@ -1101,7 +1102,7 @@ $(document).ready(function () {
                         if (moneda_id_editar !== 'MON0000000000001') {
                             base_exonerado = base_exonerado + parseFloat(item.CAN_DEBE_ME) + parseFloat(item.CAN_HABER_ME);
                         } else {
-                            base_exonerado = base_inafecto + parseFloat(item.CAN_DEBE_MN) + parseFloat(item.CAN_HABER_MN);
+                            base_exonerado = base_exonerado + parseFloat(item.CAN_DEBE_MN) + parseFloat(item.CAN_HABER_MN);
                         }
                         break;
                 }
@@ -1845,21 +1846,24 @@ $(document).ready(function () {
         let porcentaje_des = $("#porcentaje_detraccion").val();
         let total_des = $("#total_detraccion_asiento").val();
 
-        let table = $('#asientodetalle').DataTable();
-
-        let totalDebeMN = $(table.column(3).footer()).text().trim();
-        let totalHaberMN = $(table.column(4).footer()).text().trim();
-        let totalDebeME = $(table.column(5).footer()).text().trim();
-        let totalHaberME = $(table.column(6).footer()).text().trim();
+        let totalDebeMN_det = 0, totalHaberMN_det = 0, totalDebeME_det = 0, totalHaberME_det = 0;
+        arrayDetalle.forEach(item => {
+            if (parseInt(item.COD_ESTADO) === 1 && parseInt(item.IND_PRODUCTO) !== 2) {
+                totalDebeMN_det += parseFloat(item.CAN_DEBE_MN) || 0;
+                totalHaberMN_det += parseFloat(item.CAN_HABER_MN) || 0;
+                totalDebeME_det += parseFloat(item.CAN_DEBE_ME) || 0;
+                totalHaberME_det += parseFloat(item.CAN_HABER_ME) || 0;
+            }
+        });
 
         debugger;
 
-        if (totalDebeMN !== totalHaberMN) {
+        if (Math.abs(totalDebeMN_det - totalHaberMN_det) > 0.01) {
             crearNotificacion('El asiento no cuadra verificar los totales de la moneda nacional en el debe y haber');
             return false; // Detiene la ejecución
         }
 
-        if (totalDebeME !== totalHaberME) {
+        if (Math.abs(totalDebeME_det - totalHaberME_det) > 0.01) {
             crearNotificacion('El asiento no cuadra verificar los totales de la moneda extranjera en el debe y haber');
             return false; // Detiene la ejecución
         }
@@ -1932,7 +1936,7 @@ $(document).ready(function () {
                         if (moneda_id_editar !== 'MON0000000000001') {
                             base_exonerado = base_exonerado + parseFloat(item.CAN_DEBE_ME) + parseFloat(item.CAN_HABER_ME);
                         } else {
-                            base_exonerado = base_inafecto + parseFloat(item.CAN_DEBE_MN) + parseFloat(item.CAN_HABER_MN);
+                            base_exonerado = base_exonerado + parseFloat(item.CAN_DEBE_MN) + parseFloat(item.CAN_HABER_MN);
                         }
                         break;
                 }
@@ -2237,19 +2241,19 @@ $(document).ready(function () {
                 }
                 break;
             case 'IIGV':
-                if (porc_afecto_igv === '10' || porc_afecto_igv === '18') {
+                if (porc_afecto_igv === '10' || porc_afecto_igv === '10.5' || porc_afecto_igv === '18') {
                     alerterrorajax("Selecciono Inafecto no puede tener porcentaje de IGV.");
                     return false;
                 }
                 break;
             case 'EIGV':
-                if (porc_afecto_igv === '10' || porc_afecto_igv === '18') {
+                if (porc_afecto_igv === '10' || porc_afecto_igv === '10.5' || porc_afecto_igv === '18') {
                     alerterrorajax("Selecciono Exonerado no puede tener porcentaje de IGV.");
                     return false;
                 }
                 break;
             default:
-                if (porc_afecto_igv === '10' || porc_afecto_igv === '18' || porc_afecto_igv === '0') {
+                if (porc_afecto_igv === '10' || porc_afecto_igv === '10.5' || porc_afecto_igv === '18' || porc_afecto_igv === '0') {
                     alerterrorajax("No se selecciono afecto IGV no puede ingresar porcentaje de IGV.");
                     return false;
                 }
@@ -2379,7 +2383,7 @@ $(document).ready(function () {
                                     if (moneda_id_editar !== 'MON0000000000001') {
                                         base_exonerado = base_exonerado + parseFloat(item.CAN_DEBE_ME) + parseFloat(item.CAN_HABER_ME);
                                     } else {
-                                        base_exonerado = base_inafecto + parseFloat(item.CAN_DEBE_MN) + parseFloat(item.CAN_HABER_MN);
+                                        base_exonerado = base_exonerado + parseFloat(item.CAN_DEBE_MN) + parseFloat(item.CAN_HABER_MN);
                                     }
                                     break;
                             }
@@ -2483,19 +2487,19 @@ $(document).ready(function () {
                 }
                 break;
             case 'IIGV':
-                if (porc_afecto_igv === '10' || porc_afecto_igv === '18') {
+                if (porc_afecto_igv === '10' || porc_afecto_igv === '10.5' || porc_afecto_igv === '18') {
                     alerterrorajax("Selecciono Inafecto no puede tener porcentaje de IGV.");
                     return false;
                 }
                 break;
             case 'EIGV':
-                if (porc_afecto_igv === '10' || porc_afecto_igv === '18') {
+                if (porc_afecto_igv === '10' || porc_afecto_igv === '10.5' || porc_afecto_igv === '18') {
                     alerterrorajax("Selecciono Exonerado no puede tener porcentaje de IGV.");
                     return false;
                 }
                 break;
             default:
-                if (porc_afecto_igv === '10' || porc_afecto_igv === '18' || porc_afecto_igv === '0') {
+                if (porc_afecto_igv === '10' || porc_afecto_igv === '10.5' || porc_afecto_igv === '18' || porc_afecto_igv === '0') {
                     alerterrorajax("No se selecciono afecto IGV no puede ingresar porcentaje de IGV.");
                     return false;
                 }
@@ -2608,7 +2612,7 @@ $(document).ready(function () {
                                     if (moneda_id_editar !== 'MON0000000000001') {
                                         base_exonerado = base_exonerado + parseFloat(item.CAN_DEBE_ME) + parseFloat(item.CAN_HABER_ME);
                                     } else {
-                                        base_exonerado = base_inafecto + parseFloat(item.CAN_DEBE_MN) + parseFloat(item.CAN_HABER_MN);
+                                        base_exonerado = base_exonerado + parseFloat(item.CAN_DEBE_MN) + parseFloat(item.CAN_HABER_MN);
                                     }
                                     break;
                             }
@@ -2787,7 +2791,7 @@ $(document).ready(function () {
                         if (moneda_id_editar !== 'MON0000000000001') {
                             base_exonerado = base_exonerado + parseFloat(item.CAN_DEBE_ME) + parseFloat(item.CAN_HABER_ME);
                         } else {
-                            base_exonerado = base_inafecto + parseFloat(item.CAN_DEBE_MN) + parseFloat(item.CAN_HABER_MN);
+                            base_exonerado = base_exonerado + parseFloat(item.CAN_DEBE_MN) + parseFloat(item.CAN_HABER_MN);
                         }
                         break;
                 }
