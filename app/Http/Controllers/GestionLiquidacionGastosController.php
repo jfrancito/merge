@@ -1685,7 +1685,7 @@ class GestionLiquidacionGastosController extends Controller
             }
             $igv = 0;
             if ($ind_igv == 'SI') {
-                $igv = $factura->getmtoImpVenta() - $factura->getmtoIGV();
+                $igv = $factura->getmtoIGV();
             }
             $subtotal = 0;
             if ($ind_igv == 'SI') {
@@ -2779,6 +2779,28 @@ class GestionLiquidacionGastosController extends Controller
                     ]);
                 }
 
+                $asientosDescuadrados = DB::table(DB::raw('WEB.asientos as AST WITH (NOLOCK)'))
+                    ->join(DB::raw('WEB.asientomovimientos as MOV WITH (NOLOCK)'), function ($join) {
+                        $join->on('AST.COD_ASIENTO', '=', 'MOV.COD_ASIENTO')
+                            ->where('MOV.COD_ESTADO', 1);
+                    })
+                    ->where('AST.COD_ESTADO', 1)
+                    ->whereIn('AST.COD_CATEGORIA_TIPO_ASIENTO', ['TAS0000000000004', 'TAS0000000000003'])
+                    ->where('AST.TXT_REFERENCIA', 'like', $iddocumento . '-%')
+                    ->groupBy('AST.COD_ASIENTO', 'AST.TXT_REFERENCIA')
+                    ->havingRaw('ABS(SUM(MOV.CAN_DEBE_MN) - SUM(MOV.CAN_HABER_MN)) > 0.01 OR ABS(SUM(MOV.CAN_DEBE_ME) - SUM(MOV.CAN_HABER_ME)) > 0.01')
+                    ->select('AST.COD_ASIENTO', 'AST.TXT_REFERENCIA')
+                    ->first();
+
+                if ($asientosDescuadrados) {
+                    DB::rollback();
+                    return response()->json([
+                        'status' => 'error',
+                        'mensaje' => 'El asiento ' . $asientosDescuadrados->COD_ASIENTO . ' (' . $asientosDescuadrados->TXT_REFERENCIA . ') está descuadrado en Debe/Haber. Corríjalo antes de aprobar.',
+                        'redirect' => url('/gestion-de-aprobacion-liquidacion-gastos-contabilidad/' . $idopcion)
+                    ]);
+                }
+
                 if ($liquidaciongastos->IND_OBSERVACION == 1) {
                     DB::rollback();
                     return response()->json([
@@ -3426,17 +3448,21 @@ class GestionLiquidacionGastosController extends Controller
                     $totalesCheck = DB::table(DB::raw('WEB.asientomovimientos WITH (NOLOCK)'))
                         ->where('COD_ASIENTO', $codAsiento)
                         ->where('COD_ESTADO', 1)
-                        ->selectRaw('SUM(CAN_DEBE_MN) as total_debe, SUM(CAN_HABER_MN) as total_haber')
+                        ->selectRaw('SUM(CAN_DEBE_MN) as total_debe, SUM(CAN_HABER_MN) as total_haber, SUM(CAN_DEBE_ME) as total_debe_me, SUM(CAN_HABER_ME) as total_haber_me')
                         ->first();
 
-                    $totalDebe  = (float)($totalesCheck->total_debe  ?? 0);
-                    $totalHaber = (float)($totalesCheck->total_haber ?? 0);
+                    $totalDebe    = (float)($totalesCheck->total_debe     ?? 0);
+                    $totalHaber   = (float)($totalesCheck->total_haber    ?? 0);
+                    $totalDebeME  = (float)($totalesCheck->total_debe_me  ?? 0);
+                    $totalHaberME = (float)($totalesCheck->total_haber_me ?? 0);
 
-                    if (abs($totalDebe - $totalHaber) > 0.01) {
+                    if (abs($totalDebe - $totalHaber) > 0.01 || abs($totalDebeME - $totalHaberME) > 0.01) {
                         throw new \Exception(
                             'El asiento generado está descuadrado '
                             . '(Debe MN: ' . number_format($totalDebe, 4) . ', '
-                            . 'Haber MN: ' . number_format($totalHaber, 4) . '). '
+                            . 'Haber MN: ' . number_format($totalHaber, 4) . ', '
+                            . 'Debe ME: ' . number_format($totalDebeME, 4) . ', '
+                            . 'Haber ME: ' . number_format($totalHaberME, 4) . '). '
                             . 'La operación fue revertida automáticamente.'
                         );
                     }
@@ -4472,6 +4498,10 @@ class GestionLiquidacionGastosController extends Controller
             $total = $importe;
             if ($igv_id == '1') {
                 $subtotal = $importe / 1.18;
+            } elseif ($igv_id == '10.5') {
+                $subtotal = $importe / 1.105;
+            } elseif ($igv_id == '10') {
+                $subtotal = $importe / 1.10;
             }
             $activo = $request['activo'];
 
@@ -4485,6 +4515,7 @@ class GestionLiquidacionGastosController extends Controller
                         'CANTIDAD' => $cantidad,
                         'PRECIO' => $importe,
                         'IND_IGV' => $igv_id,
+                        'IGV' => $total - $subtotal,
                         'SUBTOTAL' => $subtotal,
                         'TOTAL' => $total,
                         'ACTIVO' => $activo,
@@ -4516,7 +4547,7 @@ class GestionLiquidacionGastosController extends Controller
         $producto_id = $detdocumentolg->TXT_PRODUCTO;
         $comboproducto = array($detdocumentolg->TXT_PRODUCTO => $detdocumentolg->TXT_PRODUCTO);
         $igv_id = $detdocumentolg->IND_IGV;
-        $combo_igv = array('' => "¿SELECCIONE SI TIENE IGV?", '1' => "SI", '0' => "NO");
+        $combo_igv = array('' => "¿SELECCIONE SI TIENE IGV?", '1' => "SI (18%)", '10.5' => "SI (10.5%)", '10' => "SI (10%)", '0' => "NO (0%)");
 
         $funcion = $this;
         $comboestado = array('1' => "ACTIVO", '0' => "ELIMINAR");
@@ -4714,7 +4745,7 @@ class GestionLiquidacionGastosController extends Controller
         $producto_id = "";
         $comboproducto = array();
         $igv_id = "";
-        $combo_igv = array('' => "¿SELECCIONE SI TIENE IGV?", '1' => "SI", '0' => "NO");
+        $combo_igv = array('' => "¿SELECCIONE SI TIENE IGV?", '1' => "SI (18%)", '10.5' => "SI (10.5%)", '10' => "SI (10%)", '0' => "NO (0%)");
 
         return View::make('liquidaciongasto/modal/ajax/magregardetalledocumentolg',
             [
@@ -5242,6 +5273,10 @@ class GestionLiquidacionGastosController extends Controller
                     $igv_id = $request['igv_id_factura'];
                     if ($igv_id == '1') {
                         $subtotal = $total / 1.18;
+                    } elseif ($igv_id == '10.5') {
+                        $subtotal = $total / 1.105;
+                    } elseif ($igv_id == '10') {
+                        $subtotal = $total / 1.10;
                     }
 
                     $cabecera = new LqgDetDocumentoLiquidacionGasto;
@@ -5456,6 +5491,10 @@ class GestionLiquidacionGastosController extends Controller
                         $total = $importe;
                         if ($igv_id == '1') {
                             $subtotal = $importe / 1.18;
+                        } elseif ($igv_id == '10.5') {
+                            $subtotal = $importe / 1.105;
+                        } elseif ($igv_id == '10') {
+                            $subtotal = $importe / 1.10;
                         }
 
 
@@ -5901,7 +5940,7 @@ class GestionLiquidacionGastosController extends Controller
         $comboproducto = array('' => "SELECCIONE PRODUCTO") + $arrayproducto;
 
         $igv_id = "";
-        $combo_igv = array('' => "¿SELECCIONE SI TIENE IGV?", '1' => "SI", '0' => "NO");
+        $combo_igv = array('' => "¿SELECCIONE SI TIENE IGV?", '1' => "SI (18%)", '10.5' => "SI (10.5%)", '10' => "SI (10%)", '0' => "NO (0%)");
 
 
         $combo_tp = array('' => "SELECCIONE TIPO DE PAGO", 'MPC0000000000001' => "EFECTIVO", 'MPC0000000000002' => "TRANSFERENCIA");
