@@ -4514,7 +4514,7 @@ class GestionLiquidacionGastosController extends Controller
                         'TXT_PRODUCTO' => $producto->NOM_PRODUCTO,
                         'CANTIDAD' => $cantidad,
                         'PRECIO' => $importe,
-                        'IND_IGV' => $igv_id,
+                        'IND_IGV' => ($igv_id == '0' || $igv_id == '') ? 0 : 1,
                         'IGV' => $total - $subtotal,
                         'SUBTOTAL' => $subtotal,
                         'TOTAL' => $total,
@@ -4705,7 +4705,7 @@ class GestionLiquidacionGastosController extends Controller
             $cabecera->TXT_PRODUCTO = $producto->NOM_PRODUCTO;
             $cabecera->CANTIDAD = $cantidad;
             $cabecera->PRECIO = $importe;
-            $cabecera->IND_IGV = $igv_id;
+            $cabecera->IND_IGV = ($igv_id == '0' || $igv_id == '') ? 0 : 1;
             $cabecera->IGV = $total - $subtotal;
             $cabecera->SUBTOTAL = $subtotal;
             $cabecera->TOTAL = $total;
@@ -5287,7 +5287,7 @@ class GestionLiquidacionGastosController extends Controller
                     $cabecera->TXT_PRODUCTO = $producto->NOM_PRODUCTO;
                     $cabecera->CANTIDAD = $cantidad;
                     $cabecera->PRECIO = $total;
-                    $cabecera->IND_IGV = $igv_id;
+                    $cabecera->IND_IGV = ($igv_id == '0' || $igv_id == '') ? 0 : 1;
                     $cabecera->IGV = $total - $subtotal;
                     $cabecera->SUBTOTAL = $subtotal;
                     $cabecera->TOTAL = $total;
@@ -5506,7 +5506,7 @@ class GestionLiquidacionGastosController extends Controller
                         $cabecera->TXT_PRODUCTO = $producto->NOM_PRODUCTO;
                         $cabecera->CANTIDAD = $cantidad;
                         $cabecera->PRECIO = $importe;
-                        $cabecera->IND_IGV = $igv_id;
+                        $cabecera->IND_IGV = ($igv_id == '0' || $igv_id == '') ? 0 : 1;
                         $cabecera->IGV = $total - $subtotal;
                         $cabecera->SUBTOTAL = $subtotal;
                         $cabecera->TOTAL = $total;
