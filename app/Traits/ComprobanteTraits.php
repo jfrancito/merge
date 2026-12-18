@@ -10172,6 +10172,7 @@ trait ComprobanteTraits
             ->where('COD_CATEGORIA_MONEDA', '=', $moneda_id)
             //->where('CREAR_FOLIO','=',$operacion_id)
             ->orderBy('FEC_EMISION', 'asc')
+            ->distinct()
             ->get();
 
         return $listadatos;
