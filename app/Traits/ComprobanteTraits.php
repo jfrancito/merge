@@ -10122,7 +10122,9 @@ trait ComprobanteTraits
                 END AS MONTO_CONVERTIDO")
             )
             ->orderBy('V_DETRACCIONES_CON_PAGOS.FEC_EMISION', 'asc')
-            ->get();
+            ->get()
+            ->unique('ID_DOCUMENTO')
+            ->values();
 
 
         return $listadatos;
@@ -10152,7 +10154,9 @@ trait ComprobanteTraits
                 END AS MONTO_CONVERTIDO")
             )
             ->orderBy('V_DETRACCIONES_CON_PAGOS.FEC_EMISION', 'asc')
-            ->get();
+            ->get()
+            ->unique('ID_DOCUMENTO')
+            ->values();
 
         return $listadatos;
     }
