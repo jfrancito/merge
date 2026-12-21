@@ -262,7 +262,7 @@ class GestionOrdenPedidoController extends Controller
         $registrosPeriodos = DB::table('Web.periodos')
             ->where('activo', 1)
             ->where('COD_EMPR', $empresa)
-            ->get(['COD_PERIODO', 'mes']);
+            ->get(['COD_PERIODO', 'mes', 'anio']);
 
         $tipFecoOrden = '';
 
@@ -1130,7 +1130,7 @@ class GestionOrdenPedidoController extends Controller
         $registrosPeriodos = DB::table('Web.periodos')
             ->where('activo', 1)
             ->where('COD_EMPR', $cod_empr)
-            ->get(['COD_PERIODO', 'mes']);
+            ->get(['COD_PERIODO', 'mes', 'anio']);
 
         return response()->json([
             'periodo_mes' => $periodo_mes,
