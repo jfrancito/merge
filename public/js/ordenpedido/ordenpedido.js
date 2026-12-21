@@ -716,10 +716,13 @@ $(document).ready(function () {
             }
 
             let mesPeriodo = parseInt(periodo.mes);
-            let mesActual = new Date().getMonth() + 1; // Enero es 0 en JS
+            let anioPeriodoNum = parseInt(periodo.anio) || new Date().getFullYear();
+            let fechaActual = new Date();
+            let mesActual = fechaActual.getMonth() + 1; // Enero es 0 en JS
+            let anioActual = fechaActual.getFullYear();
             let codTipo = '';
 
-            if (mesActual < mesPeriodo) {
+            if (anioPeriodoNum > anioActual || (anioPeriodoNum === anioActual && mesActual < mesPeriodo)) {
                 codTipo = 'TOP0000000000002'; // PROGRAMADO
             } else {
                 codTipo = 'TOP0000000000003'; // NO PROGRAMADO
