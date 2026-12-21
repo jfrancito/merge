@@ -711,6 +711,10 @@ $(document).ready(function () {
 
         if (periodo) {
 
+            if (periodo.anio) {
+                $('#cod_anio').val(periodo.anio).trigger('change');
+            }
+
             let mesPeriodo = parseInt(periodo.mes);
             let mesActual = new Date().getMonth() + 1; // Enero es 0 en JS
             let codTipo = '';
