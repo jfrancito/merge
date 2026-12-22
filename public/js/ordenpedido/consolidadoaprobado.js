@@ -137,6 +137,35 @@ $(document).ready(function() {
         });
     }
 
+    $(document).on('change', '#anio_pedido', function () {
+        let anio_pedido = $(this).val();
+        let $mesSelect = $('#mes_pedido');
+        let _token = $('#token').val();
+
+        $mesSelect.html('<option value="">Cargando...</option>');
+
+        $.ajax({
+            type: 'POST',
+            url: carpeta + '/ajax-obtener-meses-anio-consolidado',
+            data: {
+                _token: _token,
+                anio_pedido: anio_pedido
+            },
+            success: function (res) {
+                let options = '<option value="">Seleccione Mes</option>';
+                if (res && res.meses) {
+                    $.each(res.meses, function (cod_periodo, txt_nombre) {
+                        options += '<option value="' + cod_periodo + '">' + txt_nombre + '</option>';
+                    });
+                }
+                $mesSelect.html(options).trigger('change');
+            },
+            error: function () {
+                $mesSelect.html('<option value="">Seleccione Mes</option>').trigger('change');
+            }
+        });
+    });
+
     $(".buscarpedidoconsolidado").on("click", function(e) {
         e.preventDefault();
         
