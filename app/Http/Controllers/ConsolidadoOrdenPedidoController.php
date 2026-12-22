@@ -91,22 +91,6 @@ class ConsolidadoOrdenPedidoController extends Controller
            COMBOS GENERALES
         ========================== */
 
-        $periodo_mes = DB::table('Web.periodos')
-            ->whereIn('COD_EMPR', array_keys($combo_empresa))
-            ->pluck('TXT_NOMBRE', 'COD_PERIODO')
-            ->toArray();
-
-        $combo_mes = ['' => 'Seleccione Mes'] + $periodo_mes;
-
-        $familias = DB::table('CMP.CATEGORIA')
-            ->where('TXT_GRUPO', 'FAMILIA_MATERIAL')
-            ->where('COD_ESTADO', 1)
-            ->where('IND_ACTIVO', 1)
-            ->pluck('NOM_CATEGORIA', 'COD_CATEGORIA')
-            ->toArray();
-
-        $combo_familia = ['' => 'Seleccione Familia'] + $familias;
-
         $periodo_anio = DB::table('Web.periodos')
             ->where('activo', 1)
             ->whereIn('COD_EMPR', array_keys($combo_empresa))
@@ -121,6 +105,26 @@ class ConsolidadoOrdenPedidoController extends Controller
             $keys = array_keys($periodo_anio);
             $anio_pedido = $keys[0]; // primer año (el más reciente)
         }
+
+        $periodo_mes = DB::table('Web.periodos')
+            ->whereIn('COD_EMPR', array_keys($combo_empresa))
+            ->when($anio_pedido != '', function ($q) use ($anio_pedido) {
+                return $q->where('anio', $anio_pedido);
+            })
+            ->pluck('TXT_NOMBRE', 'COD_PERIODO')
+            ->toArray();
+
+        $combo_mes = ['' => 'Seleccione Mes'] + $periodo_mes;
+
+        $familias = DB::table('CMP.CATEGORIA')
+            ->where('TXT_GRUPO', 'FAMILIA_MATERIAL')
+            ->where('COD_ESTADO', 1)
+            ->where('IND_ACTIVO', 1)
+            ->pluck('NOM_CATEGORIA', 'COD_CATEGORIA')
+            ->toArray();
+
+        $combo_familia = ['' => 'Seleccione Familia'] + $familias;
+
         /* =========================
            OBTENER CENTRO DEL LOGUEADO
         ========================== */
@@ -927,6 +931,39 @@ class ConsolidadoOrdenPedidoController extends Controller
             ->get();
 
         return response()->json($almacenes);
+    }
+
+    public function actionAjaxObtenerMesesPorAnio(Request $request)
+    {
+        $anio_pedido = $request->input('anio_pedido');
+        $empresa_sesion = Session::get('empresas');
+        $usuario = Session::get('usuario');
+
+        if ($usuario->id == '1CIX00000001') {
+            $empresas = DB::table('STD.EMPRESA')
+                ->where('COD_ESTADO', 1)
+                ->where('IND_SISTEMA', 1)
+                ->pluck('NOM_EMPR', 'COD_EMPR')
+                ->toArray();
+            $combo_empresa = $empresas;
+        } else {
+            $combo_empresa = [
+                $empresa_sesion->COD_EMPR => $empresa_sesion->NOM_EMPR
+            ];
+        }
+
+        $meses = DB::table('Web.periodos')
+            ->whereIn('COD_EMPR', array_keys($combo_empresa))
+            ->when(!empty($anio_pedido), function ($q) use ($anio_pedido) {
+                return $q->where('anio', $anio_pedido);
+            })
+            ->pluck('TXT_NOMBRE', 'COD_PERIODO')
+            ->toArray();
+
+        return response()->json([
+            'success' => true,
+            'meses' => $meses
+        ]);
     }
 }
 
