@@ -47,8 +47,11 @@ class ConsolidadoPedidoAprobadoController extends Controller
             ->pluck('anio', 'anio')
             ->toArray();
 
+        $anio_pedido = date('Y');
+
         $periodo_mes = DB::table('Web.periodos')
             ->whereIn('COD_EMPR', array_keys($combo_empresa))
+            ->where('anio', $anio_pedido)
             ->pluck('TXT_NOMBRE', 'COD_PERIODO')
             ->toArray();
 
@@ -57,7 +60,6 @@ class ConsolidadoPedidoAprobadoController extends Controller
         $empresa_id = $empresa_sesion->COD_EMPR;
         $centro_pedido = 'TODO';
         $mes_pedido = '';
-        $anio_pedido = date('Y');
 
         $listaconsolidadopedidoap = [];
         if($mes_pedido != ''){
