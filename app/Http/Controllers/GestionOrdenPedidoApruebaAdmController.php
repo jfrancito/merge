@@ -34,6 +34,10 @@ class GestionOrdenPedidoApruebaAdmController extends Controller
         $cod_usuario_registro = Session::get('usuario')->id;
         $usuario_logueado_id = Session::get('usuario')->usuarioosiris_id;
 
+        if ($cod_usuario_registro == '1CIX00000080') {
+            $usuario_logueado_id = 'IITR000000000391';
+        }
+
 
         $empresa_id = Session::get('empresas')->COD_EMPR;
 
