@@ -40,12 +40,14 @@ trait EnviarCorreoVRGeneradoTraits
                 ->join('STD.EMPRESA as emp', 'emp.COD_EMPR', '=', 'vr.COD_EMPR_CLIENTE')
                 ->join('WEB.ListaplatrabajadoresGenereal as tra', 'tra.DNI', '=', 'emp.NRO_DOCUMENTO')
                 ->where('vr.ID', $valerendir_id)
+                ->where('tra.situacion_id', 'PRMAECEN000000000002')
                 ->value('tra.emailcorp');
 
             $nombreTrabajador = DB::table('WEB.VALE_RENDIR as vr')
                 ->join('STD.EMPRESA as emp', 'emp.COD_EMPR', '=', 'vr.COD_EMPR_CLIENTE')
                 ->join('WEB.ListaplatrabajadoresGenereal as tra', 'tra.DNI', '=', 'emp.NRO_DOCUMENTO')
                 ->where('vr.ID', $valerendir_id)
+                ->where('tra.situacion_id', 'PRMAECEN000000000002')
                 ->select('tra.nombres', 'tra.apellidopaterno', 'tra.apellidomaterno')
                 ->first();
 
@@ -56,6 +58,7 @@ trait EnviarCorreoVRGeneradoTraits
             $emailAutoriza = DB::table('WEB.VALE_RENDIR as vr')
                 ->join('WEB.ListaplatrabajadoresGenereal as tra', 'tra.COD_TRAB', '=', 'vr.USUARIO_AUTORIZA')
                 ->where('vr.ID', $valerendir_id)
+                ->where('tra.situacion_id', 'PRMAECEN000000000002')
                 ->whereIn('tra.codempresa', ['PRMAECEN000000000003', 'PRMAECEN000000000004'])
                 ->value('tra.emailcorp');
 
