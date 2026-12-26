@@ -286,7 +286,6 @@ $(document).ready(function(){
                     }*/
 
                     if (
-                        estadoVale == 'GENERADO' ||
                         estadoVale == 'AUTORIZADO' ||
                         estadoVale == 'APROBADO' ||
                         estadoVale == 'ANULADO'
