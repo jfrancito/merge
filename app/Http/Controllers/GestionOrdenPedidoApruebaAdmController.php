@@ -34,7 +34,7 @@ class GestionOrdenPedidoApruebaAdmController extends Controller
         $cod_usuario_registro = Session::get('usuario')->id;
         $usuario_logueado_id = Session::get('usuario')->usuarioosiris_id;
 
-        if ($cod_usuario_registro == '1CIX00000080') {
+        if (trim($cod_usuario_registro) == '1CIX00000080' || trim($usuario_logueado_id) == 'IATR000000000061') {
             $usuario_logueado_id = 'IITR000000000391';
         }
 
@@ -259,6 +259,10 @@ class GestionOrdenPedidoApruebaAdmController extends Controller
 
 
         $cod_usuario_session = Session::get('usuario')->usuarioosiris_id;
+
+        if (trim(Session::get('usuario')->id) == '1CIX00000080' || trim($cod_usuario_session) == 'IATR000000000061') {
+            $cod_usuario_session = 'IITR000000000391';
+        }
 
         $historial = DB::table('FE_DOCUMENTO_HISTORIAL')
             ->where('ID_DOCUMENTO', $id_buscar)

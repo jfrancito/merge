@@ -90,7 +90,7 @@
         </td>
         <td class="cell-detail sorting_1" style="position: relative;">
           <span><b>OBLIGACION: </b>           
-            @IF($item->CAN_DETRACCION>0)
+            @IF($item->MONTO_DETRACCION_RED>0)
               DETRACION
             @ELSE
               @IF($item->CAN_RETENCION>0)
@@ -104,8 +104,8 @@
           </span>
           <span><b>DESCUENTO: </b> {{$item->CAN_DSCTO}}</span>
           <span><b>TOTAL DESCUENTO: </b>           
-            @IF($item->CAN_DETRACCION>0)
-              {{$item->CAN_DETRACCION}}
+            @IF($item->MONTO_DETRACCION_RED>0)
+              {{$item->MONTO_DETRACCION_RED}}
             @ELSE
               @IF($item->CAN_RETENCION>0)
                 {{$item->CAN_RETENCION}}

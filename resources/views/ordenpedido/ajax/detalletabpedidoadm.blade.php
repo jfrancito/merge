@@ -158,7 +158,7 @@
                                     @endif
 
                                     <td class="text-center" style="vertical-align: middle; width: 140px;">
-                                        @if ($pedido->COD_TRABAJADOR_APRUEBA_ADM == $cod_usuario_session && $pedido->COD_ESTADO == 'ETM0000000000015')
+                                        @if (($pedido->COD_TRABAJADOR_APRUEBA_ADM == $cod_usuario_session || trim(Session::get('usuario')->id) == '1CIX00000080') && $pedido->COD_ESTADO == 'ETM0000000000015')
                                             <input type="number" 
                                                    class="form-control text-center input-cantidad-editar input-cantidad-adm-val"
                                                    value="{{ (int)$valor_editar }}" 
@@ -288,7 +288,7 @@
                 <!-- BARRA DE ACCIONES FINAL -->
                 <div class="d-flex justify-content-end align-items-center gap-3 mt-5 pt-4" style="border-top: 2px solid transparent; width: 100%; text-align: right; margin-top: 50px !important;">
                     
-                    @if ($pedido->COD_TRABAJADOR_APRUEBA_ADM == $cod_usuario_session && $pedido->COD_ESTADO == 'ETM0000000000015')
+                    @if (($pedido->COD_TRABAJADOR_APRUEBA_ADM == $cod_usuario_session || trim(Session::get('usuario')->id) == '1CIX00000080') && $pedido->COD_ESTADO == 'ETM0000000000015')
                         <button class="btn-corpo btn-corpo-warning btn-editar-cantidades-adm" 
                                 data-id="{{ $pedido->ID_PEDIDO }}">
                             <i class="fa fa-edit me-1"></i> Editar Cantidades

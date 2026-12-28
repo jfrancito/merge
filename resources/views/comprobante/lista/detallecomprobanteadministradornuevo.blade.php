@@ -221,7 +221,7 @@
                                           <label class="col-sm-12 control-label labelleft" ><b>Monto de Detracion (*):</b></label>
                                           <div class="col-sm-12 abajocaja" >
                                               <input type="text" name="monto_detraccion" id='monto_detraccion' class="form-control control input-sm importe" 
-                                              value = '{{$ordencompra_f->CAN_DETRACCION}}' readonly>
+                                              value = '{{$monto_anticipo_descuento}}' readonly>
                                           </div>
                                         </div>
                                       </div>
