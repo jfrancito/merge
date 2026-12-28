@@ -4240,12 +4240,25 @@ class GestionOCController extends Controller
             ->get();
         ///////////////////ANTICIPO MERGE
 
+        $monto_anticipo_descuento = $ordencompra_f->CAN_DETRACCION;
+        
+        if($fedocumento->MONTO_ANTICIPO_DESC>0){
+            $monto_anticipo_descuento = $ordencompra->CAN_TOTAL+$ordencompra_f->CAN_PERCEPCION - $fedocumento->MONTO_ANTICIPO_DESC;
+            $monto_anticipo_descuento =   round($monto_anticipo_descuento * ($ordencompra_f->CAN_DSCTO/100) ,0);
+        } 
+
+
+
+
         //dd($lista_anticipo_merge);
 
         return View::make(
             'comprobante/registrocomprobanteadministrator',
             [
                 'ordencompra' => $ordencompra,
+                'monto_anticipo_descuento' => $monto_anticipo_descuento,
+
+                
                 'banco_id' => $banco_id,
                 'area_mkt' => $area_mkt,
                 'combogrupo' => $combogrupo,
