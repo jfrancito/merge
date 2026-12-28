@@ -4242,7 +4242,7 @@ class GestionOCController extends Controller
 
         $monto_anticipo_descuento = $ordencompra_f->CAN_DETRACCION;
         
-        if($fedocumento->MONTO_ANTICIPO_DESC>0){
+        if($fedocumento && $fedocumento->MONTO_ANTICIPO_DESC>0){
             $monto_anticipo_descuento = $ordencompra->CAN_TOTAL+$ordencompra_f->CAN_PERCEPCION - $fedocumento->MONTO_ANTICIPO_DESC;
             $monto_anticipo_descuento =   round($monto_anticipo_descuento * ($ordencompra_f->CAN_DSCTO/100) ,0);
         } 
