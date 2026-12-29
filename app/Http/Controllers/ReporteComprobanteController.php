@@ -78,6 +78,7 @@ class ReporteComprobanteController extends Controller
         if($operacion_id=='ORDEN_COMPRA' || $operacion_id=='ORDEN_COMPRA_ANTICIPO'){
 
             $listadatos         =   $this->con_lista_cabecera_comprobante_total_gestion_excel($cod_empresa,$fecha_inicio,$fecha_fin,$proveedor_id,$estado_id,$operacion_id);
+
             Excel::create($titulo.'-('.$fecha_actual.')', function($excel) use ($listadatos,$operacion_id) {
                 $excel->sheet($operacion_id == 'ORDEN_COMPRA_ANTICIPO' ? 'ORDEN COMPRA ANTICIPO' : 'ORDEN COMPRA', function($sheet) use ($listadatos) {
                     $rows = [];
@@ -120,9 +121,9 @@ class ReporteComprobanteController extends Controller
                     ];
 
                     foreach ($listadatos as $item) {
-                        $monto_real_detraccion = (float)$item->MONTO_DETRACCION > 0
-                            ? (float)$item->MONTO_DETRACCION
-                            : (((float)$item->CAN_DETRACCION > 0) ? (float)$item->CAN_DETRACCION : (((float)$item->MONTO_DETRACCION_XML > 0) ? (float)$item->MONTO_DETRACCION_XML : 0));
+                        $monto_real_detraccion = (float)$item->CAN_DETRACCION > 0
+                            ? (float)$item->CAN_DETRACCION
+                            : (((float)$item->MONTO_DETRACCION_RED > 0) ? (float)$item->MONTO_DETRACCION_RED : (((float)$item->MONTO_DETRACCION_XML > 0) ? (float)$item->MONTO_DETRACCION_XML : 0));
                         $tiene_detraccion = ($monto_real_detraccion > 0);
                         $es_tipo_det_valido = ($tiene_detraccion && !empty($item->TIPO_DETRACCION) && !in_array(trim($item->TIPO_DETRACCION), ['Credito', 'Contado']));
                         $monto_detraccion = $tiene_detraccion ? $monto_real_detraccion : 0;
