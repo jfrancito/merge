@@ -5577,7 +5577,7 @@ class GestionOCContabilidadController extends Controller
                 $detalles = json_decode($request->input('asientosgenerados'), true);
 
                 if (empty($detalles) || !is_array($detalles)) {
-                    throw new \Exception('No se recibieron asientos contables para procesar.');
+                    $detalles = [];
                 }
 
                 foreach ($detalles as $detalle) {
@@ -7997,7 +7997,7 @@ class GestionOCContabilidadController extends Controller
                 $detalles = json_decode($request->input('asientosgenerados'), true);
 
                 if (empty($detalles) || !is_array($detalles)) {
-                    throw new \Exception('No se recibieron asientos contables para procesar.');
+                    $detalles = [];
                 }
 
                 foreach ($detalles as $detalle) {
@@ -9001,7 +9001,7 @@ class GestionOCContabilidadController extends Controller
                 $detalles = json_decode($request->input('asientosgenerados'), true);
 
                 if (empty($detalles) || !is_array($detalles)) {
-                    throw new \Exception('No se recibieron asientos contables para procesar.');
+                    $detalles = [];
                 }
 
                 foreach ($detalles as $detalle) {
