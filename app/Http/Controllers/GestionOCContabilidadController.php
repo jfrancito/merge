@@ -1102,6 +1102,10 @@ class GestionOCContabilidadController extends Controller
 
                 $detalles = json_decode($request->input('asientosgenerados'), true);
 
+                if (empty($detalles) || !is_array($detalles)) {
+                    throw new \Exception('No se recibieron asientos contables para procesar.');
+                }
+
                 foreach ($detalles as $detalle) {
 
                     $cabeceras = json_decode($detalle['cabecera'], true);
@@ -1137,6 +1141,8 @@ class GestionOCContabilidadController extends Controller
                     }
 
                     foreach ($cabeceras as $cabecera) {
+
+                        $asiento_busqueda = null;
 
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
@@ -1208,6 +1214,17 @@ class GestionOCContabilidadController extends Controller
                                     ->first();
 
                                 if (empty($asiento_busqueda)) {
+                                    throw new \Exception('No se encontró el asiento reparable previo para generar la reversión.');
+                                }
+                            } else {
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
+                                    ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->where('COD_CATEGORIA_TIPO_ASIENTO', '=', $cabecera['COD_CATEGORIA_TIPO_ASIENTO'])
+                                    ->where('COD_ASIENTO_MODELO', '=', $cabecera['COD_ASIENTO_MODELO'])
+                                    ->first();
+
+                                if (!empty($asiento_busqueda)) {
                                     break;
                                 }
                             }
@@ -1230,12 +1247,34 @@ class GestionOCContabilidadController extends Controller
                         $TXT_CATEGORIA_TIPO_ASIENTO = $cabecera['TXT_CATEGORIA_TIPO_ASIENTO'];
                         $NRO_ASIENTO = $cabecera['NRO_ASIENTO'];
                         $FEC_ASIENTO = $cabecera['FEC_ASIENTO'];
+                        if (!empty($FEC_ASIENTO)) {
+                            $tsFec = strtotime($FEC_ASIENTO);
+                            if ($tsFec !== false) {
+                                $perEmision = CONPeriodo::where('COD_EMPR', '=', $COD_EMPR)
+                                    ->where('COD_ANIO', '=', date('Y', $tsFec))
+                                    ->where('COD_MES', '=', date('m', $tsFec))
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->first();
+                                if ($perEmision) {
+                                    $COD_PERIODO = $perEmision->COD_PERIODO;
+                                }
+                            }
+                        }
                         $TXT_GLOSA = $cabecera['TXT_GLOSA'];
                         $COD_CATEGORIA_ESTADO_ASIENTO = $cabecera['COD_CATEGORIA_ESTADO_ASIENTO'];
                         $TXT_CATEGORIA_ESTADO_ASIENTO = $cabecera['TXT_CATEGORIA_ESTADO_ASIENTO'];
                         $COD_CATEGORIA_MONEDA = $cabecera['COD_CATEGORIA_MONEDA'];
                         $TXT_CATEGORIA_MONEDA = $cabecera['TXT_CATEGORIA_MONEDA'];
                         $CAN_TIPO_CAMBIO = $cabecera['CAN_TIPO_CAMBIO'];
+                        if ($COD_CATEGORIA_MONEDA == 'MON0000000000002' || stripos($TXT_GLOSA, 'DOLAR') !== false) {
+                            $tcDia = CMPTipoCambio::whereDate('FEC_CAMBIO', '=', date('Y-m-d', strtotime($FEC_ASIENTO)))
+                                ->where('COD_ESTADO', '=', 1)
+                                ->first();
+                            if (!$tcDia || floatval($tcDia->CAN_VENTA) <= 0) {
+                                throw new \Exception('Aún no se ha registrado el tipo de cambio del día para la fecha ' . date('d/m/Y', strtotime($FEC_ASIENTO)) . '.');
+                            }
+                            $CAN_TIPO_CAMBIO = $tcDia->CAN_VENTA;
+                        }
                         $CAN_TOTAL_DEBE = $cabecera['CAN_TOTAL_DEBE'];
                         $CAN_TOTAL_HABER = $cabecera['CAN_TOTAL_HABER'];
                         $COD_ASIENTO_EXTORNO = $cabecera['COD_ASIENTO_EXTORNO'];
@@ -2732,9 +2771,8 @@ class GestionOCContabilidadController extends Controller
 
         $dt = new DateTime($fecha);
 
-        $tipoCambio = CMPTipoCambio::whereDate('FEC_CAMBIO', '<=', $dt->format('Y-m-d'))
+        $tipoCambio = CMPTipoCambio::whereDate('FEC_CAMBIO', '=', $dt->format('Y-m-d'))
             ->where('COD_ESTADO', '=', 1)
-            ->orderBy('FEC_CAMBIO', 'desc')
             ->first();
 
         $periodo = CONPeriodo::where('COD_ANIO', '=', $dt->format("Y"))
@@ -2761,6 +2799,7 @@ class GestionOCContabilidadController extends Controller
             'tipoCambio' => $tipoCambioVenta,
             'periodo' => $codPeriodo,
             'anio' => $codAnio,
+            'mensajeTc' => $tipoCambioVenta <= 0 ? 'Aún no se ha registrado el tipo de cambio del día para la fecha seleccionada.' : '',
         ]);
 
     }
@@ -2786,16 +2825,25 @@ class GestionOCContabilidadController extends Controller
 
         if ($_POST) {
 
-            $fedocumento_ap = FeDocumento::where('ID_DOCUMENTO', '=', $idoc)->where('DOCUMENTO_ITEM', '=', $linea)->where('COD_ESTADO', '<>', 'ETM0000000000003')->first();
-            if (count($fedocumento_ap) > 0) {
-                return Redirect::back()->with('errorurl', 'El documento esta aprobado');
-            }
-
             try {
 
                 DB::beginTransaction();
 
+                $fedocumento_ap = FeDocumento::from(DB::raw('FE_DOCUMENTO WITH (UPDLOCK, HOLDLOCK)'))
+                    ->where('ID_DOCUMENTO', '=', $idoc)
+                    ->where('DOCUMENTO_ITEM', '=', $linea)
+                    ->where('COD_ESTADO', '<>', 'ETM0000000000003')
+                    ->first();
+                if ($fedocumento_ap) {
+                    DB::rollBack();
+                    return Redirect::back()->with('errorurl', 'El documento esta aprobado');
+                }
+
                 $detalles = json_decode($request->input('asientosgenerados'), true);
+
+                if (empty($detalles) || !is_array($detalles)) {
+                    throw new \Exception('No se recibieron asientos contables para procesar.');
+                }
 
                 foreach ($detalles as $detalle) {
 
@@ -2832,6 +2880,8 @@ class GestionOCContabilidadController extends Controller
                     }
 
                     foreach ($cabeceras as $cabecera) {
+
+                        $asiento_busqueda = null;
 
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
@@ -2903,6 +2953,17 @@ class GestionOCContabilidadController extends Controller
                                     ->first();
 
                                 if (empty($asiento_busqueda)) {
+                                    throw new \Exception('No se encontró el asiento reparable previo para generar la reversión.');
+                                }
+                            } else {
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
+                                    ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->where('COD_CATEGORIA_TIPO_ASIENTO', '=', $cabecera['COD_CATEGORIA_TIPO_ASIENTO'])
+                                    ->where('COD_ASIENTO_MODELO', '=', $cabecera['COD_ASIENTO_MODELO'])
+                                    ->first();
+
+                                if (!empty($asiento_busqueda)) {
                                     break;
                                 }
                             }
@@ -2925,12 +2986,34 @@ class GestionOCContabilidadController extends Controller
                         $TXT_CATEGORIA_TIPO_ASIENTO = $cabecera['TXT_CATEGORIA_TIPO_ASIENTO'];
                         $NRO_ASIENTO = $cabecera['NRO_ASIENTO'];
                         $FEC_ASIENTO = $cabecera['FEC_ASIENTO'];
+                        if (!empty($FEC_ASIENTO)) {
+                            $tsFec = strtotime($FEC_ASIENTO);
+                            if ($tsFec !== false) {
+                                $perEmision = CONPeriodo::where('COD_EMPR', '=', $COD_EMPR)
+                                    ->where('COD_ANIO', '=', date('Y', $tsFec))
+                                    ->where('COD_MES', '=', date('m', $tsFec))
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->first();
+                                if ($perEmision) {
+                                    $COD_PERIODO = $perEmision->COD_PERIODO;
+                                }
+                            }
+                        }
                         $TXT_GLOSA = $cabecera['TXT_GLOSA'];
                         $COD_CATEGORIA_ESTADO_ASIENTO = $cabecera['COD_CATEGORIA_ESTADO_ASIENTO'];
                         $TXT_CATEGORIA_ESTADO_ASIENTO = $cabecera['TXT_CATEGORIA_ESTADO_ASIENTO'];
                         $COD_CATEGORIA_MONEDA = $cabecera['COD_CATEGORIA_MONEDA'];
                         $TXT_CATEGORIA_MONEDA = $cabecera['TXT_CATEGORIA_MONEDA'];
                         $CAN_TIPO_CAMBIO = $cabecera['CAN_TIPO_CAMBIO'];
+                        if ($COD_CATEGORIA_MONEDA == 'MON0000000000002' || stripos($TXT_GLOSA, 'DOLAR') !== false) {
+                            $tcDia = CMPTipoCambio::whereDate('FEC_CAMBIO', '=', date('Y-m-d', strtotime($FEC_ASIENTO)))
+                                ->where('COD_ESTADO', '=', 1)
+                                ->first();
+                            if (!$tcDia || floatval($tcDia->CAN_VENTA) <= 0) {
+                                throw new \Exception('Aún no se ha registrado el tipo de cambio del día para la fecha ' . date('d/m/Y', strtotime($FEC_ASIENTO)) . '.');
+                            }
+                            $CAN_TIPO_CAMBIO = $tcDia->CAN_VENTA;
+                        }
                         $CAN_TOTAL_DEBE = $cabecera['CAN_TOTAL_DEBE'];
                         $CAN_TOTAL_HABER = $cabecera['CAN_TOTAL_HABER'];
                         $COD_ASIENTO_EXTORNO = $cabecera['COD_ASIENTO_EXTORNO'];
@@ -4193,6 +4276,10 @@ class GestionOCContabilidadController extends Controller
 
                 $detalles = json_decode($request->input('asientosgenerados'), true);
 
+                if (empty($detalles) || !is_array($detalles)) {
+                    throw new \Exception('No se recibieron asientos contables para procesar.');
+                }
+
                 foreach ($detalles as $detalle) {
 
                     $cabeceras = json_decode($detalle['cabecera'], true);
@@ -4228,6 +4315,8 @@ class GestionOCContabilidadController extends Controller
                     }
 
                     foreach ($cabeceras as $cabecera) {
+
+                        $asiento_busqueda = null;
 
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
@@ -4299,6 +4388,17 @@ class GestionOCContabilidadController extends Controller
                                     ->first();
 
                                 if (empty($asiento_busqueda)) {
+                                    throw new \Exception('No se encontró el asiento reparable previo para generar la reversión.');
+                                }
+                            } else {
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
+                                    ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->where('COD_CATEGORIA_TIPO_ASIENTO', '=', $cabecera['COD_CATEGORIA_TIPO_ASIENTO'])
+                                    ->where('COD_ASIENTO_MODELO', '=', $cabecera['COD_ASIENTO_MODELO'])
+                                    ->first();
+
+                                if (!empty($asiento_busqueda)) {
                                     break;
                                 }
                             }
@@ -4321,12 +4421,34 @@ class GestionOCContabilidadController extends Controller
                         $TXT_CATEGORIA_TIPO_ASIENTO = $cabecera['TXT_CATEGORIA_TIPO_ASIENTO'];
                         $NRO_ASIENTO = $cabecera['NRO_ASIENTO'];
                         $FEC_ASIENTO = $cabecera['FEC_ASIENTO'];
+                        if (!empty($FEC_ASIENTO)) {
+                            $tsFec = strtotime($FEC_ASIENTO);
+                            if ($tsFec !== false) {
+                                $perEmision = CONPeriodo::where('COD_EMPR', '=', $COD_EMPR)
+                                    ->where('COD_ANIO', '=', date('Y', $tsFec))
+                                    ->where('COD_MES', '=', date('m', $tsFec))
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->first();
+                                if ($perEmision) {
+                                    $COD_PERIODO = $perEmision->COD_PERIODO;
+                                }
+                            }
+                        }
                         $TXT_GLOSA = $cabecera['TXT_GLOSA'];
                         $COD_CATEGORIA_ESTADO_ASIENTO = $cabecera['COD_CATEGORIA_ESTADO_ASIENTO'];
                         $TXT_CATEGORIA_ESTADO_ASIENTO = $cabecera['TXT_CATEGORIA_ESTADO_ASIENTO'];
                         $COD_CATEGORIA_MONEDA = $cabecera['COD_CATEGORIA_MONEDA'];
                         $TXT_CATEGORIA_MONEDA = $cabecera['TXT_CATEGORIA_MONEDA'];
                         $CAN_TIPO_CAMBIO = $cabecera['CAN_TIPO_CAMBIO'];
+                        if ($COD_CATEGORIA_MONEDA == 'MON0000000000002' || stripos($TXT_GLOSA, 'DOLAR') !== false) {
+                            $tcDia = CMPTipoCambio::whereDate('FEC_CAMBIO', '=', date('Y-m-d', strtotime($FEC_ASIENTO)))
+                                ->where('COD_ESTADO', '=', 1)
+                                ->first();
+                            if (!$tcDia || floatval($tcDia->CAN_VENTA) <= 0) {
+                                throw new \Exception('Aún no se ha registrado el tipo de cambio del día para la fecha ' . date('d/m/Y', strtotime($FEC_ASIENTO)) . '.');
+                            }
+                            $CAN_TIPO_CAMBIO = $tcDia->CAN_VENTA;
+                        }
                         $CAN_TOTAL_DEBE = $cabecera['CAN_TOTAL_DEBE'];
                         $CAN_TOTAL_HABER = $cabecera['CAN_TOTAL_HABER'];
                         $COD_ASIENTO_EXTORNO = $cabecera['COD_ASIENTO_EXTORNO'];
@@ -4608,6 +4730,10 @@ class GestionOCContabilidadController extends Controller
 
                 $detalles = json_decode($request->input('asientosgenerados'), true);
 
+                if (empty($detalles) || !is_array($detalles)) {
+                    throw new \Exception('No se recibieron asientos contables para procesar.');
+                }
+
                 foreach ($detalles as $detalle) {
 
                     $cabeceras = json_decode($detalle['cabecera'], true);
@@ -4643,6 +4769,8 @@ class GestionOCContabilidadController extends Controller
                     }
 
                     foreach ($cabeceras as $cabecera) {
+
+                        $asiento_busqueda = null;
 
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
@@ -4714,6 +4842,17 @@ class GestionOCContabilidadController extends Controller
                                     ->first();
 
                                 if (empty($asiento_busqueda)) {
+                                    throw new \Exception('No se encontró el asiento reparable previo para generar la reversión.');
+                                }
+                            } else {
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
+                                    ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->where('COD_CATEGORIA_TIPO_ASIENTO', '=', $cabecera['COD_CATEGORIA_TIPO_ASIENTO'])
+                                    ->where('COD_ASIENTO_MODELO', '=', $cabecera['COD_ASIENTO_MODELO'])
+                                    ->first();
+
+                                if (!empty($asiento_busqueda)) {
                                     break;
                                 }
                             }
@@ -4736,12 +4875,34 @@ class GestionOCContabilidadController extends Controller
                         $TXT_CATEGORIA_TIPO_ASIENTO = $cabecera['TXT_CATEGORIA_TIPO_ASIENTO'];
                         $NRO_ASIENTO = $cabecera['NRO_ASIENTO'];
                         $FEC_ASIENTO = $cabecera['FEC_ASIENTO'];
+                        if (!empty($FEC_ASIENTO)) {
+                            $tsFec = strtotime($FEC_ASIENTO);
+                            if ($tsFec !== false) {
+                                $perEmision = CONPeriodo::where('COD_EMPR', '=', $COD_EMPR)
+                                    ->where('COD_ANIO', '=', date('Y', $tsFec))
+                                    ->where('COD_MES', '=', date('m', $tsFec))
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->first();
+                                if ($perEmision) {
+                                    $COD_PERIODO = $perEmision->COD_PERIODO;
+                                }
+                            }
+                        }
                         $TXT_GLOSA = $cabecera['TXT_GLOSA'];
                         $COD_CATEGORIA_ESTADO_ASIENTO = $cabecera['COD_CATEGORIA_ESTADO_ASIENTO'];
                         $TXT_CATEGORIA_ESTADO_ASIENTO = $cabecera['TXT_CATEGORIA_ESTADO_ASIENTO'];
                         $COD_CATEGORIA_MONEDA = $cabecera['COD_CATEGORIA_MONEDA'];
                         $TXT_CATEGORIA_MONEDA = $cabecera['TXT_CATEGORIA_MONEDA'];
                         $CAN_TIPO_CAMBIO = $cabecera['CAN_TIPO_CAMBIO'];
+                        if ($COD_CATEGORIA_MONEDA == 'MON0000000000002' || stripos($TXT_GLOSA, 'DOLAR') !== false) {
+                            $tcDia = CMPTipoCambio::whereDate('FEC_CAMBIO', '=', date('Y-m-d', strtotime($FEC_ASIENTO)))
+                                ->where('COD_ESTADO', '=', 1)
+                                ->first();
+                            if (!$tcDia || floatval($tcDia->CAN_VENTA) <= 0) {
+                                throw new \Exception('Aún no se ha registrado el tipo de cambio del día para la fecha ' . date('d/m/Y', strtotime($FEC_ASIENTO)) . '.');
+                            }
+                            $CAN_TIPO_CAMBIO = $tcDia->CAN_VENTA;
+                        }
                         $CAN_TOTAL_DEBE = $cabecera['CAN_TOTAL_DEBE'];
                         $CAN_TOTAL_HABER = $cabecera['CAN_TOTAL_HABER'];
                         $COD_ASIENTO_EXTORNO = $cabecera['COD_ASIENTO_EXTORNO'];
@@ -5401,17 +5562,23 @@ class GestionOCContabilidadController extends Controller
 
         if ($_POST) {
 
-
-            $fedocumento_ap = FeDocumento::where('ID_DOCUMENTO', '=', $idoc)->whereIn('COD_ESTADO', ['ETM0000000000008', 'ETM0000000000005'])->first();
-            if ($fedocumento_ap) {
-                return Redirect::back()->with('errorurl', 'El documento esta aprobado');
-            }
-
-
             try {
                 DB::beginTransaction();
 
+                $fedocumento_ap = FeDocumento::from(DB::raw('FE_DOCUMENTO WITH (UPDLOCK, HOLDLOCK)'))
+                    ->where('ID_DOCUMENTO', '=', $idoc)
+                    ->whereIn('COD_ESTADO', ['ETM0000000000008', 'ETM0000000000005'])
+                    ->first();
+                if ($fedocumento_ap) {
+                    DB::rollBack();
+                    return Redirect::back()->with('errorurl', 'El documento esta aprobado');
+                }
+
                 $detalles = json_decode($request->input('asientosgenerados'), true);
+
+                if (empty($detalles) || !is_array($detalles)) {
+                    throw new \Exception('No se recibieron asientos contables para procesar.');
+                }
 
                 foreach ($detalles as $detalle) {
 
@@ -5448,6 +5615,8 @@ class GestionOCContabilidadController extends Controller
                     }
 
                     foreach ($cabeceras as $cabecera) {
+
+                        $asiento_busqueda = null;
 
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
@@ -5519,6 +5688,17 @@ class GestionOCContabilidadController extends Controller
                                     ->first();
 
                                 if (empty($asiento_busqueda)) {
+                                    throw new \Exception('No se encontró el asiento reparable previo para generar la reversión.');
+                                }
+                            } else {
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
+                                    ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->where('COD_CATEGORIA_TIPO_ASIENTO', '=', $cabecera['COD_CATEGORIA_TIPO_ASIENTO'])
+                                    ->where('COD_ASIENTO_MODELO', '=', $cabecera['COD_ASIENTO_MODELO'])
+                                    ->first();
+
+                                if (!empty($asiento_busqueda)) {
                                     break;
                                 }
                             }
@@ -5541,12 +5721,34 @@ class GestionOCContabilidadController extends Controller
                         $TXT_CATEGORIA_TIPO_ASIENTO = $cabecera['TXT_CATEGORIA_TIPO_ASIENTO'];
                         $NRO_ASIENTO = $cabecera['NRO_ASIENTO'];
                         $FEC_ASIENTO = $cabecera['FEC_ASIENTO'];
+                        if (!empty($FEC_ASIENTO)) {
+                            $tsFec = strtotime($FEC_ASIENTO);
+                            if ($tsFec !== false) {
+                                $perEmision = CONPeriodo::where('COD_EMPR', '=', $COD_EMPR)
+                                    ->where('COD_ANIO', '=', date('Y', $tsFec))
+                                    ->where('COD_MES', '=', date('m', $tsFec))
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->first();
+                                if ($perEmision) {
+                                    $COD_PERIODO = $perEmision->COD_PERIODO;
+                                }
+                            }
+                        }
                         $TXT_GLOSA = $cabecera['TXT_GLOSA'];
                         $COD_CATEGORIA_ESTADO_ASIENTO = $cabecera['COD_CATEGORIA_ESTADO_ASIENTO'];
                         $TXT_CATEGORIA_ESTADO_ASIENTO = $cabecera['TXT_CATEGORIA_ESTADO_ASIENTO'];
                         $COD_CATEGORIA_MONEDA = $cabecera['COD_CATEGORIA_MONEDA'];
                         $TXT_CATEGORIA_MONEDA = $cabecera['TXT_CATEGORIA_MONEDA'];
                         $CAN_TIPO_CAMBIO = $cabecera['CAN_TIPO_CAMBIO'];
+                        if ($COD_CATEGORIA_MONEDA == 'MON0000000000002' || stripos($TXT_GLOSA, 'DOLAR') !== false) {
+                            $tcDia = CMPTipoCambio::whereDate('FEC_CAMBIO', '=', date('Y-m-d', strtotime($FEC_ASIENTO)))
+                                ->where('COD_ESTADO', '=', 1)
+                                ->first();
+                            if (!$tcDia || floatval($tcDia->CAN_VENTA) <= 0) {
+                                throw new \Exception('Aún no se ha registrado el tipo de cambio del día para la fecha ' . date('d/m/Y', strtotime($FEC_ASIENTO)) . '.');
+                            }
+                            $CAN_TIPO_CAMBIO = $tcDia->CAN_VENTA;
+                        }
                         $CAN_TOTAL_DEBE = $cabecera['CAN_TOTAL_DEBE'];
                         $CAN_TOTAL_HABER = $cabecera['CAN_TOTAL_HABER'];
                         $COD_ASIENTO_EXTORNO = $cabecera['COD_ASIENTO_EXTORNO'];
@@ -6433,15 +6635,17 @@ class GestionOCContabilidadController extends Controller
 
         if ($_POST) {
 
-
-            $fedocumento_ap = FeDocumento::where('ID_DOCUMENTO', '=', $idoc)->whereIn('COD_ESTADO', ['ETM0000000000008', 'ETM0000000000005'])->first();
-            if ($fedocumento_ap) {
-                return Redirect::back()->with('errorurl', 'El documento esta aprobado');
-            }
-
-
             try {
                 DB::beginTransaction();
+
+                $fedocumento_ap = FeDocumento::from(DB::raw('FE_DOCUMENTO WITH (UPDLOCK, HOLDLOCK)'))
+                    ->where('ID_DOCUMENTO', '=', $idoc)
+                    ->whereIn('COD_ESTADO', ['ETM0000000000008', 'ETM0000000000005'])
+                    ->first();
+                if ($fedocumento_ap) {
+                    DB::rollBack();
+                    return Redirect::back()->with('errorurl', 'El documento esta aprobado');
+                }
 
 
 
@@ -6900,13 +7104,17 @@ class GestionOCContabilidadController extends Controller
 
         if ($_POST) {
 
-            $fedocumento_ap = FeDocumento::where('ID_DOCUMENTO', '=', $idoc)->where('COD_ESTADO', '<>', 'ETM0000000000003')->first();
-            if ($fedocumento_ap) {
-                return Redirect::back()->with('errorurl', 'El documento esta aprobado');
-            }
-
             try {
                 DB::beginTransaction();
+
+                $fedocumento_ap = FeDocumento::from(DB::raw('FE_DOCUMENTO WITH (UPDLOCK, HOLDLOCK)'))
+                    ->where('ID_DOCUMENTO', '=', $idoc)
+                    ->where('COD_ESTADO', '<>', 'ETM0000000000003')
+                    ->first();
+                if ($fedocumento_ap) {
+                    DB::rollBack();
+                    return Redirect::back()->with('errorurl', 'El documento esta aprobado');
+                }
 
                 $detalles = json_decode($request->input('asientosgenerados'), true);
 
@@ -6961,12 +7169,34 @@ class GestionOCContabilidadController extends Controller
                             $TXT_CATEGORIA_TIPO_ASIENTO = $cabecera['TXT_CATEGORIA_TIPO_ASIENTO'];
                             $NRO_ASIENTO = $cabecera['NRO_ASIENTO'];
                             $FEC_ASIENTO = $cabecera['FEC_ASIENTO'];
+                        if (!empty($FEC_ASIENTO)) {
+                            $tsFec = strtotime($FEC_ASIENTO);
+                            if ($tsFec !== false) {
+                                $perEmision = CONPeriodo::where('COD_EMPR', '=', $COD_EMPR)
+                                    ->where('COD_ANIO', '=', date('Y', $tsFec))
+                                    ->where('COD_MES', '=', date('m', $tsFec))
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->first();
+                                if ($perEmision) {
+                                    $COD_PERIODO = $perEmision->COD_PERIODO;
+                                }
+                            }
+                        }
                             $TXT_GLOSA = $cabecera['TXT_GLOSA'];
                             $COD_CATEGORIA_ESTADO_ASIENTO = $cabecera['COD_CATEGORIA_ESTADO_ASIENTO'];
                             $TXT_CATEGORIA_ESTADO_ASIENTO = $cabecera['TXT_CATEGORIA_ESTADO_ASIENTO'];
                             $COD_CATEGORIA_MONEDA = $cabecera['COD_CATEGORIA_MONEDA'];
                             $TXT_CATEGORIA_MONEDA = $cabecera['TXT_CATEGORIA_MONEDA'];
                             $CAN_TIPO_CAMBIO = $cabecera['CAN_TIPO_CAMBIO'];
+                        if ($COD_CATEGORIA_MONEDA == 'MON0000000000002' || stripos($TXT_GLOSA, 'DOLAR') !== false) {
+                            $tcDia = CMPTipoCambio::whereDate('FEC_CAMBIO', '=', date('Y-m-d', strtotime($FEC_ASIENTO)))
+                                ->where('COD_ESTADO', '=', 1)
+                                ->first();
+                            if (!$tcDia || floatval($tcDia->CAN_VENTA) <= 0) {
+                                throw new \Exception('Aún no se ha registrado el tipo de cambio del día para la fecha ' . date('d/m/Y', strtotime($FEC_ASIENTO)) . '.');
+                            }
+                            $CAN_TIPO_CAMBIO = $tcDia->CAN_VENTA;
+                        }
                             $CAN_TOTAL_DEBE = $cabecera['CAN_TOTAL_DEBE'];
                             $CAN_TOTAL_HABER = $cabecera['CAN_TOTAL_HABER'];
                             $COD_ASIENTO_EXTORNO = $cabecera['COD_ASIENTO_EXTORNO'];
@@ -7030,6 +7260,17 @@ class GestionOCContabilidadController extends Controller
                             $tipo_doc_asiento_aux = STDTipoDocumento::where('COD_TIPO_DOCUMENTO', '=', $COD_CATEGORIA_TIPO_DOCUMENTO)->first();
                             $tipo_doc_ref_asiento_aux = STDTipoDocumento::where('COD_TIPO_DOCUMENTO', '=', $COD_CATEGORIA_TIPO_DOCUMENTO_REF)->first();
                             $tipo_asiento = CMPCategoria::where('COD_CATEGORIA', '=', $COD_CATEGORIA_TIPO_ASIENTO)->first();
+
+                            $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
+                                ->where('TXT_REFERENCIA', '=', $TXT_REFERENCIA)
+                                ->where('COD_ESTADO', '=', 1)
+                                ->where('COD_CATEGORIA_TIPO_ASIENTO', '=', $COD_CATEGORIA_TIPO_ASIENTO)
+                                ->where('COD_ASIENTO_MODELO', '=', $COD_ASIENTO_MODELO)
+                                ->first();
+
+                            if (!empty($asiento_busqueda)) {
+                                break;
+                            }
 
                             if ($generar) {
                                 $codAsiento = $this->ejecutarAsientosIUDConSalida(
@@ -7741,17 +7982,23 @@ class GestionOCContabilidadController extends Controller
 
         if ($_POST) {
 
-
-            $fedocumento_ap = FeDocumento::where('ID_DOCUMENTO', '=', $idoc)->whereIn('COD_ESTADO', ['ETM0000000000008', 'ETM0000000000005'])->first();
-            if ($fedocumento_ap) {
-                return Redirect::back()->with('errorurl', 'El documento esta aprobado');
-            }
-
-
             try {
                 DB::beginTransaction();
 
+                $fedocumento_ap = FeDocumento::from(DB::raw('FE_DOCUMENTO WITH (UPDLOCK, HOLDLOCK)'))
+                    ->where('ID_DOCUMENTO', '=', $idoc)
+                    ->whereIn('COD_ESTADO', ['ETM0000000000008', 'ETM0000000000005'])
+                    ->first();
+                if ($fedocumento_ap) {
+                    DB::rollBack();
+                    return Redirect::back()->with('errorurl', 'El documento esta aprobado');
+                }
+
                 $detalles = json_decode($request->input('asientosgenerados'), true);
+
+                if (empty($detalles) || !is_array($detalles)) {
+                    throw new \Exception('No se recibieron asientos contables para procesar.');
+                }
 
                 foreach ($detalles as $detalle) {
 
@@ -7788,6 +8035,8 @@ class GestionOCContabilidadController extends Controller
                     }
 
                     foreach ($cabeceras as $cabecera) {
+
+                        $asiento_busqueda = null;
 
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
@@ -7859,6 +8108,17 @@ class GestionOCContabilidadController extends Controller
                                     ->first();
 
                                 if (empty($asiento_busqueda)) {
+                                    throw new \Exception('No se encontró el asiento reparable previo para generar la reversión.');
+                                }
+                            } else {
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
+                                    ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->where('COD_CATEGORIA_TIPO_ASIENTO', '=', $cabecera['COD_CATEGORIA_TIPO_ASIENTO'])
+                                    ->where('COD_ASIENTO_MODELO', '=', $cabecera['COD_ASIENTO_MODELO'])
+                                    ->first();
+
+                                if (!empty($asiento_busqueda)) {
                                     break;
                                 }
                             }
@@ -7881,12 +8141,34 @@ class GestionOCContabilidadController extends Controller
                         $TXT_CATEGORIA_TIPO_ASIENTO = $cabecera['TXT_CATEGORIA_TIPO_ASIENTO'];
                         $NRO_ASIENTO = $cabecera['NRO_ASIENTO'];
                         $FEC_ASIENTO = $cabecera['FEC_ASIENTO'];
+                        if (!empty($FEC_ASIENTO)) {
+                            $tsFec = strtotime($FEC_ASIENTO);
+                            if ($tsFec !== false) {
+                                $perEmision = CONPeriodo::where('COD_EMPR', '=', $COD_EMPR)
+                                    ->where('COD_ANIO', '=', date('Y', $tsFec))
+                                    ->where('COD_MES', '=', date('m', $tsFec))
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->first();
+                                if ($perEmision) {
+                                    $COD_PERIODO = $perEmision->COD_PERIODO;
+                                }
+                            }
+                        }
                         $TXT_GLOSA = $cabecera['TXT_GLOSA'];
                         $COD_CATEGORIA_ESTADO_ASIENTO = $cabecera['COD_CATEGORIA_ESTADO_ASIENTO'];
                         $TXT_CATEGORIA_ESTADO_ASIENTO = $cabecera['TXT_CATEGORIA_ESTADO_ASIENTO'];
                         $COD_CATEGORIA_MONEDA = $cabecera['COD_CATEGORIA_MONEDA'];
                         $TXT_CATEGORIA_MONEDA = $cabecera['TXT_CATEGORIA_MONEDA'];
                         $CAN_TIPO_CAMBIO = $cabecera['CAN_TIPO_CAMBIO'];
+                        if ($COD_CATEGORIA_MONEDA == 'MON0000000000002' || stripos($TXT_GLOSA, 'DOLAR') !== false) {
+                            $tcDia = CMPTipoCambio::whereDate('FEC_CAMBIO', '=', date('Y-m-d', strtotime($FEC_ASIENTO)))
+                                ->where('COD_ESTADO', '=', 1)
+                                ->first();
+                            if (!$tcDia || floatval($tcDia->CAN_VENTA) <= 0) {
+                                throw new \Exception('Aún no se ha registrado el tipo de cambio del día para la fecha ' . date('d/m/Y', strtotime($FEC_ASIENTO)) . '.');
+                            }
+                            $CAN_TIPO_CAMBIO = $tcDia->CAN_VENTA;
+                        }
                         $CAN_TOTAL_DEBE = $cabecera['CAN_TOTAL_DEBE'];
                         $CAN_TOTAL_HABER = $cabecera['CAN_TOTAL_HABER'];
                         $COD_ASIENTO_EXTORNO = $cabecera['COD_ASIENTO_EXTORNO'];
@@ -8704,17 +8986,23 @@ class GestionOCContabilidadController extends Controller
 
         if ($_POST) {
 
-
-            $fedocumento_ap = FeDocumento::where('ID_DOCUMENTO', '=', $idoc)->whereIn('COD_ESTADO', ['ETM0000000000008', 'ETM0000000000005'])->first();
-            if ($fedocumento_ap) {
-                return Redirect::back()->with('errorurl', 'El documento esta aprobado');
-            }
-
-
             try {
                 DB::beginTransaction();
 
+                $fedocumento_ap = FeDocumento::from(DB::raw('FE_DOCUMENTO WITH (UPDLOCK, HOLDLOCK)'))
+                    ->where('ID_DOCUMENTO', '=', $idoc)
+                    ->whereIn('COD_ESTADO', ['ETM0000000000008', 'ETM0000000000005'])
+                    ->first();
+                if ($fedocumento_ap) {
+                    DB::rollBack();
+                    return Redirect::back()->with('errorurl', 'El documento esta aprobado');
+                }
+
                 $detalles = json_decode($request->input('asientosgenerados'), true);
+
+                if (empty($detalles) || !is_array($detalles)) {
+                    throw new \Exception('No se recibieron asientos contables para procesar.');
+                }
 
                 foreach ($detalles as $detalle) {
 
@@ -8751,6 +9039,8 @@ class GestionOCContabilidadController extends Controller
                     }
 
                     foreach ($cabeceras as $cabecera) {
+
+                        $asiento_busqueda = null;
 
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
@@ -8822,6 +9112,17 @@ class GestionOCContabilidadController extends Controller
                                     ->first();
 
                                 if (empty($asiento_busqueda)) {
+                                    throw new \Exception('No se encontró el asiento reparable previo para generar la reversión.');
+                                }
+                            } else {
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
+                                    ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->where('COD_CATEGORIA_TIPO_ASIENTO', '=', $cabecera['COD_CATEGORIA_TIPO_ASIENTO'])
+                                    ->where('COD_ASIENTO_MODELO', '=', $cabecera['COD_ASIENTO_MODELO'])
+                                    ->first();
+
+                                if (!empty($asiento_busqueda)) {
                                     break;
                                 }
                             }
@@ -8844,12 +9145,34 @@ class GestionOCContabilidadController extends Controller
                         $TXT_CATEGORIA_TIPO_ASIENTO = $cabecera['TXT_CATEGORIA_TIPO_ASIENTO'];
                         $NRO_ASIENTO = $cabecera['NRO_ASIENTO'];
                         $FEC_ASIENTO = $cabecera['FEC_ASIENTO'];
+                        if (!empty($FEC_ASIENTO)) {
+                            $tsFec = strtotime($FEC_ASIENTO);
+                            if ($tsFec !== false) {
+                                $perEmision = CONPeriodo::where('COD_EMPR', '=', $COD_EMPR)
+                                    ->where('COD_ANIO', '=', date('Y', $tsFec))
+                                    ->where('COD_MES', '=', date('m', $tsFec))
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->first();
+                                if ($perEmision) {
+                                    $COD_PERIODO = $perEmision->COD_PERIODO;
+                                }
+                            }
+                        }
                         $TXT_GLOSA = $cabecera['TXT_GLOSA'];
                         $COD_CATEGORIA_ESTADO_ASIENTO = $cabecera['COD_CATEGORIA_ESTADO_ASIENTO'];
                         $TXT_CATEGORIA_ESTADO_ASIENTO = $cabecera['TXT_CATEGORIA_ESTADO_ASIENTO'];
                         $COD_CATEGORIA_MONEDA = $cabecera['COD_CATEGORIA_MONEDA'];
                         $TXT_CATEGORIA_MONEDA = $cabecera['TXT_CATEGORIA_MONEDA'];
                         $CAN_TIPO_CAMBIO = $cabecera['CAN_TIPO_CAMBIO'];
+                        if ($COD_CATEGORIA_MONEDA == 'MON0000000000002' || stripos($TXT_GLOSA, 'DOLAR') !== false) {
+                            $tcDia = CMPTipoCambio::whereDate('FEC_CAMBIO', '=', date('Y-m-d', strtotime($FEC_ASIENTO)))
+                                ->where('COD_ESTADO', '=', 1)
+                                ->first();
+                            if (!$tcDia || floatval($tcDia->CAN_VENTA) <= 0) {
+                                throw new \Exception('Aún no se ha registrado el tipo de cambio del día para la fecha ' . date('d/m/Y', strtotime($FEC_ASIENTO)) . '.');
+                            }
+                            $CAN_TIPO_CAMBIO = $tcDia->CAN_VENTA;
+                        }
                         $CAN_TOTAL_DEBE = $cabecera['CAN_TOTAL_DEBE'];
                         $CAN_TOTAL_HABER = $cabecera['CAN_TOTAL_HABER'];
                         $COD_ASIENTO_EXTORNO = $cabecera['COD_ASIENTO_EXTORNO'];
@@ -9492,16 +9815,24 @@ class GestionOCContabilidadController extends Controller
 
         if ($_POST) {
 
-            $fedocumento_ap = FeDocumento::where('ID_DOCUMENTO', '=', $idoc)->where('DOCUMENTO_ITEM', '=', $linea)->where('COD_ESTADO', '<>', 'ETM0000000000003')->first();
-            if (count($fedocumento_ap) > 0) {
-                return Redirect::back()->with('errorurl', 'El documento esta aprobado');
-            }
-
-
             try {
                 DB::beginTransaction();
 
+                $fedocumento_ap = FeDocumento::from(DB::raw('FE_DOCUMENTO WITH (UPDLOCK, HOLDLOCK)'))
+                    ->where('ID_DOCUMENTO', '=', $idoc)
+                    ->where('DOCUMENTO_ITEM', '=', $linea)
+                    ->where('COD_ESTADO', '<>', 'ETM0000000000003')
+                    ->first();
+                if ($fedocumento_ap) {
+                    DB::rollBack();
+                    return Redirect::back()->with('errorurl', 'El documento esta aprobado');
+                }
+
                 $detalles = json_decode($request->input('asientosgenerados'), true);
+
+                if (empty($detalles) || !is_array($detalles)) {
+                    throw new \Exception('No se recibieron asientos contables para procesar.');
+                }
 
                 foreach ($detalles as $detalle) {
 
@@ -9538,6 +9869,8 @@ class GestionOCContabilidadController extends Controller
                     }
 
                     foreach ($cabeceras as $cabecera) {
+
+                        $asiento_busqueda = null;
 
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
@@ -9609,6 +9942,17 @@ class GestionOCContabilidadController extends Controller
                                     ->first();
 
                                 if (empty($asiento_busqueda)) {
+                                    throw new \Exception('No se encontró el asiento reparable previo para generar la reversión.');
+                                }
+                            } else {
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
+                                    ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->where('COD_CATEGORIA_TIPO_ASIENTO', '=', $cabecera['COD_CATEGORIA_TIPO_ASIENTO'])
+                                    ->where('COD_ASIENTO_MODELO', '=', $cabecera['COD_ASIENTO_MODELO'])
+                                    ->first();
+
+                                if (!empty($asiento_busqueda)) {
                                     break;
                                 }
                             }
@@ -9631,12 +9975,34 @@ class GestionOCContabilidadController extends Controller
                         $TXT_CATEGORIA_TIPO_ASIENTO = $cabecera['TXT_CATEGORIA_TIPO_ASIENTO'];
                         $NRO_ASIENTO = $cabecera['NRO_ASIENTO'];
                         $FEC_ASIENTO = $cabecera['FEC_ASIENTO'];
+                        if (!empty($FEC_ASIENTO)) {
+                            $tsFec = strtotime($FEC_ASIENTO);
+                            if ($tsFec !== false) {
+                                $perEmision = CONPeriodo::where('COD_EMPR', '=', $COD_EMPR)
+                                    ->where('COD_ANIO', '=', date('Y', $tsFec))
+                                    ->where('COD_MES', '=', date('m', $tsFec))
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->first();
+                                if ($perEmision) {
+                                    $COD_PERIODO = $perEmision->COD_PERIODO;
+                                }
+                            }
+                        }
                         $TXT_GLOSA = $cabecera['TXT_GLOSA'];
                         $COD_CATEGORIA_ESTADO_ASIENTO = $cabecera['COD_CATEGORIA_ESTADO_ASIENTO'];
                         $TXT_CATEGORIA_ESTADO_ASIENTO = $cabecera['TXT_CATEGORIA_ESTADO_ASIENTO'];
                         $COD_CATEGORIA_MONEDA = $cabecera['COD_CATEGORIA_MONEDA'];
                         $TXT_CATEGORIA_MONEDA = $cabecera['TXT_CATEGORIA_MONEDA'];
                         $CAN_TIPO_CAMBIO = $cabecera['CAN_TIPO_CAMBIO'];
+                        if ($COD_CATEGORIA_MONEDA == 'MON0000000000002' || stripos($TXT_GLOSA, 'DOLAR') !== false) {
+                            $tcDia = CMPTipoCambio::whereDate('FEC_CAMBIO', '=', date('Y-m-d', strtotime($FEC_ASIENTO)))
+                                ->where('COD_ESTADO', '=', 1)
+                                ->first();
+                            if (!$tcDia || floatval($tcDia->CAN_VENTA) <= 0) {
+                                throw new \Exception('Aún no se ha registrado el tipo de cambio del día para la fecha ' . date('d/m/Y', strtotime($FEC_ASIENTO)) . '.');
+                            }
+                            $CAN_TIPO_CAMBIO = $tcDia->CAN_VENTA;
+                        }
                         $CAN_TOTAL_DEBE = $cabecera['CAN_TOTAL_DEBE'];
                         $CAN_TOTAL_HABER = $cabecera['CAN_TOTAL_HABER'];
                         $COD_ASIENTO_EXTORNO = $cabecera['COD_ASIENTO_EXTORNO'];
@@ -10527,6 +10893,10 @@ class GestionOCContabilidadController extends Controller
 
                 $detalles = json_decode($request->input('asientosgenerados'), true);
 
+                if (empty($detalles) || !is_array($detalles)) {
+                    throw new \Exception('No se recibieron asientos contables para procesar.');
+                }
+
                 foreach ($detalles as $detalle) {
 
                     $cabeceras = json_decode($detalle['cabecera'], true);
@@ -10562,6 +10932,8 @@ class GestionOCContabilidadController extends Controller
                     }
 
                     foreach ($cabeceras as $cabecera) {
+
+                        $asiento_busqueda = null;
 
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
@@ -10633,6 +11005,17 @@ class GestionOCContabilidadController extends Controller
                                     ->first();
 
                                 if (empty($asiento_busqueda)) {
+                                    throw new \Exception('No se encontró el asiento reparable previo para generar la reversión.');
+                                }
+                            } else {
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
+                                    ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->where('COD_CATEGORIA_TIPO_ASIENTO', '=', $cabecera['COD_CATEGORIA_TIPO_ASIENTO'])
+                                    ->where('COD_ASIENTO_MODELO', '=', $cabecera['COD_ASIENTO_MODELO'])
+                                    ->first();
+
+                                if (!empty($asiento_busqueda)) {
                                     break;
                                 }
                             }
@@ -10655,12 +11038,34 @@ class GestionOCContabilidadController extends Controller
                         $TXT_CATEGORIA_TIPO_ASIENTO = $cabecera['TXT_CATEGORIA_TIPO_ASIENTO'];
                         $NRO_ASIENTO = $cabecera['NRO_ASIENTO'];
                         $FEC_ASIENTO = $cabecera['FEC_ASIENTO'];
+                        if (!empty($FEC_ASIENTO)) {
+                            $tsFec = strtotime($FEC_ASIENTO);
+                            if ($tsFec !== false) {
+                                $perEmision = CONPeriodo::where('COD_EMPR', '=', $COD_EMPR)
+                                    ->where('COD_ANIO', '=', date('Y', $tsFec))
+                                    ->where('COD_MES', '=', date('m', $tsFec))
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->first();
+                                if ($perEmision) {
+                                    $COD_PERIODO = $perEmision->COD_PERIODO;
+                                }
+                            }
+                        }
                         $TXT_GLOSA = $cabecera['TXT_GLOSA'];
                         $COD_CATEGORIA_ESTADO_ASIENTO = $cabecera['COD_CATEGORIA_ESTADO_ASIENTO'];
                         $TXT_CATEGORIA_ESTADO_ASIENTO = $cabecera['TXT_CATEGORIA_ESTADO_ASIENTO'];
                         $COD_CATEGORIA_MONEDA = $cabecera['COD_CATEGORIA_MONEDA'];
                         $TXT_CATEGORIA_MONEDA = $cabecera['TXT_CATEGORIA_MONEDA'];
                         $CAN_TIPO_CAMBIO = $cabecera['CAN_TIPO_CAMBIO'];
+                        if ($COD_CATEGORIA_MONEDA == 'MON0000000000002' || stripos($TXT_GLOSA, 'DOLAR') !== false) {
+                            $tcDia = CMPTipoCambio::whereDate('FEC_CAMBIO', '=', date('Y-m-d', strtotime($FEC_ASIENTO)))
+                                ->where('COD_ESTADO', '=', 1)
+                                ->first();
+                            if (!$tcDia || floatval($tcDia->CAN_VENTA) <= 0) {
+                                throw new \Exception('Aún no se ha registrado el tipo de cambio del día para la fecha ' . date('d/m/Y', strtotime($FEC_ASIENTO)) . '.');
+                            }
+                            $CAN_TIPO_CAMBIO = $tcDia->CAN_VENTA;
+                        }
                         $CAN_TOTAL_DEBE = $cabecera['CAN_TOTAL_DEBE'];
                         $CAN_TOTAL_HABER = $cabecera['CAN_TOTAL_HABER'];
                         $COD_ASIENTO_EXTORNO = $cabecera['COD_ASIENTO_EXTORNO'];
@@ -11370,6 +11775,10 @@ class GestionOCContabilidadController extends Controller
 
                 $detalles = json_decode($request->input('asientosgenerados'), true);
 
+                if (empty($detalles) || !is_array($detalles)) {
+                    throw new \Exception('No se recibieron asientos contables para procesar.');
+                }
+
                 foreach ($detalles as $detalle) {
 
                     $cabeceras = json_decode($detalle['cabecera'], true);
@@ -11405,6 +11814,8 @@ class GestionOCContabilidadController extends Controller
                     }
 
                     foreach ($cabeceras as $cabecera) {
+
+                        $asiento_busqueda = null;
 
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
@@ -11476,6 +11887,17 @@ class GestionOCContabilidadController extends Controller
                                     ->first();
 
                                 if (empty($asiento_busqueda)) {
+                                    throw new \Exception('No se encontró el asiento reparable previo para generar la reversión.');
+                                }
+                            } else {
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
+                                    ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->where('COD_CATEGORIA_TIPO_ASIENTO', '=', $cabecera['COD_CATEGORIA_TIPO_ASIENTO'])
+                                    ->where('COD_ASIENTO_MODELO', '=', $cabecera['COD_ASIENTO_MODELO'])
+                                    ->first();
+
+                                if (!empty($asiento_busqueda)) {
                                     break;
                                 }
                             }
@@ -11498,12 +11920,34 @@ class GestionOCContabilidadController extends Controller
                         $TXT_CATEGORIA_TIPO_ASIENTO = $cabecera['TXT_CATEGORIA_TIPO_ASIENTO'];
                         $NRO_ASIENTO = $cabecera['NRO_ASIENTO'];
                         $FEC_ASIENTO = $cabecera['FEC_ASIENTO'];
+                        if (!empty($FEC_ASIENTO)) {
+                            $tsFec = strtotime($FEC_ASIENTO);
+                            if ($tsFec !== false) {
+                                $perEmision = CONPeriodo::where('COD_EMPR', '=', $COD_EMPR)
+                                    ->where('COD_ANIO', '=', date('Y', $tsFec))
+                                    ->where('COD_MES', '=', date('m', $tsFec))
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->first();
+                                if ($perEmision) {
+                                    $COD_PERIODO = $perEmision->COD_PERIODO;
+                                }
+                            }
+                        }
                         $TXT_GLOSA = $cabecera['TXT_GLOSA'];
                         $COD_CATEGORIA_ESTADO_ASIENTO = $cabecera['COD_CATEGORIA_ESTADO_ASIENTO'];
                         $TXT_CATEGORIA_ESTADO_ASIENTO = $cabecera['TXT_CATEGORIA_ESTADO_ASIENTO'];
                         $COD_CATEGORIA_MONEDA = $cabecera['COD_CATEGORIA_MONEDA'];
                         $TXT_CATEGORIA_MONEDA = $cabecera['TXT_CATEGORIA_MONEDA'];
                         $CAN_TIPO_CAMBIO = $cabecera['CAN_TIPO_CAMBIO'];
+                        if ($COD_CATEGORIA_MONEDA == 'MON0000000000002' || stripos($TXT_GLOSA, 'DOLAR') !== false) {
+                            $tcDia = CMPTipoCambio::whereDate('FEC_CAMBIO', '=', date('Y-m-d', strtotime($FEC_ASIENTO)))
+                                ->where('COD_ESTADO', '=', 1)
+                                ->first();
+                            if (!$tcDia || floatval($tcDia->CAN_VENTA) <= 0) {
+                                throw new \Exception('Aún no se ha registrado el tipo de cambio del día para la fecha ' . date('d/m/Y', strtotime($FEC_ASIENTO)) . '.');
+                            }
+                            $CAN_TIPO_CAMBIO = $tcDia->CAN_VENTA;
+                        }
                         $CAN_TOTAL_DEBE = $cabecera['CAN_TOTAL_DEBE'];
                         $CAN_TOTAL_HABER = $cabecera['CAN_TOTAL_HABER'];
                         $COD_ASIENTO_EXTORNO = $cabecera['COD_ASIENTO_EXTORNO'];
@@ -12219,6 +12663,10 @@ class GestionOCContabilidadController extends Controller
 
                 $detalles = json_decode($request->input('asientosgenerados'), true);
 
+                if (empty($detalles) || !is_array($detalles)) {
+                    throw new \Exception('No se recibieron asientos contables para procesar.');
+                }
+
                 foreach ($detalles as $detalle) {
 
                     $cabeceras = json_decode($detalle['cabecera'], true);
@@ -12254,6 +12702,8 @@ class GestionOCContabilidadController extends Controller
                     }
 
                     foreach ($cabeceras as $cabecera) {
+
+                        $asiento_busqueda = null;
 
                         if ($cabecera['COD_CATEGORIA_TIPO_ASIENTO'] === 'TAS0000000000004') {
 
@@ -12325,6 +12775,17 @@ class GestionOCContabilidadController extends Controller
                                     ->first();
 
                                 if (empty($asiento_busqueda)) {
+                                    throw new \Exception('No se encontró el asiento reparable previo para generar la reversión.');
+                                }
+                            } else {
+                                $asiento_busqueda = WEBAsiento::from(DB::raw('WEB.asientos WITH (UPDLOCK, HOLDLOCK)'))
+                                    ->where('TXT_REFERENCIA', '=', $cabecera['TXT_REFERENCIA'])
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->where('COD_CATEGORIA_TIPO_ASIENTO', '=', $cabecera['COD_CATEGORIA_TIPO_ASIENTO'])
+                                    ->where('COD_ASIENTO_MODELO', '=', $cabecera['COD_ASIENTO_MODELO'])
+                                    ->first();
+
+                                if (!empty($asiento_busqueda)) {
                                     break;
                                 }
                             }
@@ -12347,12 +12808,34 @@ class GestionOCContabilidadController extends Controller
                         $TXT_CATEGORIA_TIPO_ASIENTO = $cabecera['TXT_CATEGORIA_TIPO_ASIENTO'];
                         $NRO_ASIENTO = $cabecera['NRO_ASIENTO'];
                         $FEC_ASIENTO = $cabecera['FEC_ASIENTO'];
+                        if (!empty($FEC_ASIENTO)) {
+                            $tsFec = strtotime($FEC_ASIENTO);
+                            if ($tsFec !== false) {
+                                $perEmision = CONPeriodo::where('COD_EMPR', '=', $COD_EMPR)
+                                    ->where('COD_ANIO', '=', date('Y', $tsFec))
+                                    ->where('COD_MES', '=', date('m', $tsFec))
+                                    ->where('COD_ESTADO', '=', 1)
+                                    ->first();
+                                if ($perEmision) {
+                                    $COD_PERIODO = $perEmision->COD_PERIODO;
+                                }
+                            }
+                        }
                         $TXT_GLOSA = $cabecera['TXT_GLOSA'];
                         $COD_CATEGORIA_ESTADO_ASIENTO = $cabecera['COD_CATEGORIA_ESTADO_ASIENTO'];
                         $TXT_CATEGORIA_ESTADO_ASIENTO = $cabecera['TXT_CATEGORIA_ESTADO_ASIENTO'];
                         $COD_CATEGORIA_MONEDA = $cabecera['COD_CATEGORIA_MONEDA'];
                         $TXT_CATEGORIA_MONEDA = $cabecera['TXT_CATEGORIA_MONEDA'];
                         $CAN_TIPO_CAMBIO = $cabecera['CAN_TIPO_CAMBIO'];
+                        if ($COD_CATEGORIA_MONEDA == 'MON0000000000002' || stripos($TXT_GLOSA, 'DOLAR') !== false) {
+                            $tcDia = CMPTipoCambio::whereDate('FEC_CAMBIO', '=', date('Y-m-d', strtotime($FEC_ASIENTO)))
+                                ->where('COD_ESTADO', '=', 1)
+                                ->first();
+                            if (!$tcDia || floatval($tcDia->CAN_VENTA) <= 0) {
+                                throw new \Exception('Aún no se ha registrado el tipo de cambio del día para la fecha ' . date('d/m/Y', strtotime($FEC_ASIENTO)) . '.');
+                            }
+                            $CAN_TIPO_CAMBIO = $tcDia->CAN_VENTA;
+                        }
                         $CAN_TOTAL_DEBE = $cabecera['CAN_TOTAL_DEBE'];
                         $CAN_TOTAL_HABER = $cabecera['CAN_TOTAL_HABER'];
                         $COD_ASIENTO_EXTORNO = $cabecera['COD_ASIENTO_EXTORNO'];
