@@ -8434,6 +8434,8 @@ trait ComprobanteTraits
         $centro_id = $trabajador->COD_ZONA_TIPO;
         $rol = WEBRol::where('id', '=', Session::get('usuario')->rol_id)->first();
 
+
+        //dd($centro_id);
         if ($rol->ind_uc == 1) {
 
             $listadatos = FeDocumento::Join('CMP.DOCUMENTO_CTBLE', 'FE_DOCUMENTO.ID_DOCUMENTO', '=', 'CMP.DOCUMENTO_CTBLE.COD_DOCUMENTO_CTBLE')

@@ -120,8 +120,8 @@ class ReporteComprobanteController extends Controller
                     ];
 
                     foreach ($listadatos as $item) {
-                        $monto_real_detraccion = (float)$item->MONTO_DETRACCION_RED > 0
-                            ? (float)$item->MONTO_DETRACCION_RED
+                        $monto_real_detraccion = (float)$item->MONTO_DETRACCION > 0
+                            ? (float)$item->MONTO_DETRACCION
                             : (((float)$item->CAN_DETRACCION > 0) ? (float)$item->CAN_DETRACCION : (((float)$item->MONTO_DETRACCION_XML > 0) ? (float)$item->MONTO_DETRACCION_XML : 0));
                         $tiene_detraccion = ($monto_real_detraccion > 0);
                         $es_tipo_det_valido = ($tiene_detraccion && !empty($item->TIPO_DETRACCION) && !in_array(trim($item->TIPO_DETRACCION), ['Credito', 'Contado']));
