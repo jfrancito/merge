@@ -271,11 +271,14 @@
                                     <div><b style="color: #4285f4;">LA SUSPENSION DE 4TA CATEGORIA SE CARGARA DESPUES DE GUARDAR</b></div><br>
                                   @endif
 
+                                  @if($rutaorden != '')
+                                    <div><b>LA ORDEN DE COMPRA SE CARGARA DESPUES DE GUARDAR</b></div><br>
+                                  @endif
+
+                                  <div class="row" style="display: flex; flex-wrap: wrap;">
                                   @foreach($tarchivos as $index => $item) 
                                     @if($item->COD_CATEGORIA_DOCUMENTO == 'DCC0000000000001')
-                                      @if($rutaorden != '')
-                                        <div><b>LA ORDEN DE COMPRA SE CARGARA DESPUES DE GUARDAR</b></div><br>
-                                      @else
+                                      @if($rutaorden == '')
                                         <div class="col-xs-12 col-sm-4 col-md-4 col-lg-4">
                                           <div class="form-group sectioncargarimagen">
                                             <label class="col-sm-12 control-label" style="text-align: left;"><b>{{$item->NOM_CATEGORIA_DOCUMENTO}} (@if($item->TXT_FORMATO == 'ZIP') XML @else {{$item->TXT_FORMATO}} @endif)</b> 
@@ -288,8 +291,10 @@
                                                       class="file-es"  
                                                       type="file" 
                                                       multiple data-max-file-count="1"
+                                                      data-parsley-errors-container="#error-file-{{$item->COD_CATEGORIA_DOCUMENTO}}"
                                                       required>
                                                   </div>
+                                                  <div id="error-file-{{$item->COD_CATEGORIA_DOCUMENTO}}"></div>
                                               </div>
                                           </div>
                                         </div> 
@@ -328,8 +333,10 @@
                                                       class="file-es"  
                                                       type="file" 
                                                       multiple data-max-file-count="1"
+                                                      data-parsley-errors-container="#error-file-{{$item->COD_CATEGORIA_DOCUMENTO}}"
                                                       required>
                                                   </div>
+                                                  <div id="error-file-{{$item->COD_CATEGORIA_DOCUMENTO}}"></div>
                                               </div>
                                           </div>
                                         </div>
@@ -338,6 +345,7 @@
 
                                     @endif
                                   @endforeach
+                                  </div>
                             </div>
 
 

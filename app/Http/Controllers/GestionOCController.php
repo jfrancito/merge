@@ -891,6 +891,16 @@ class GestionOCController extends Controller
         $ruta = "\\\\172.16.1.4\\cpe\\Contratos\\{$cod_contrato}.pdf";
 
         if (!file_exists($ruta)) {
+            DB::table('FE_DOCUMENTO_HISTORIAL')->insert([
+                'ID_DOCUMENTO' => $cod_orden,
+                'DOCUMENTO_ITEM' => 1,
+                'FECHA' => date('Y-m-d\TH:i:s'),
+                'USUARIO_ID' => Session::get('usuario')->id,
+                'USUARIO_NOMBRE' => Session::get('usuario')->nombre,
+                'TIPO' => 'MODIFICO TIPO DE PAGO',
+                'MENSAJE' => $categoria->NOM_CATEGORIA,
+            ]);
+
             return response()->json([
                 'firmado' => false,
                 'mensaje' => 'Archivo no existe'
@@ -903,6 +913,16 @@ class GestionOCController extends Controller
                 ->where('COD_DOCUMENTO_CTBLE', $cod_contrato)
                 ->update(['ESTADO_FIRMA' => 1]);
 
+            DB::table('FE_DOCUMENTO_HISTORIAL')->insert([
+                'ID_DOCUMENTO' => $cod_orden,
+                'DOCUMENTO_ITEM' => 1,
+                'FECHA' => date('Y-m-d\TH:i:s'),
+                'USUARIO_ID' => Session::get('usuario')->id,
+                'USUARIO_NOMBRE' => Session::get('usuario')->nombre,
+                'TIPO' => 'MODIFICO TIPO DE PAGO',
+                'MENSAJE' => $categoria->NOM_CATEGORIA,
+            ]);
+
             return response()->json(['firmado' => true]);
 
         } else {
@@ -910,6 +930,16 @@ class GestionOCController extends Controller
             DB::table(DB::raw('CMP.DOCUMENTO_CTBLE'))
                 ->where('COD_DOCUMENTO_CTBLE', $cod_contrato)
                 ->update(['ESTADO_FIRMA' => 0]);
+
+            DB::table('FE_DOCUMENTO_HISTORIAL')->insert([
+                'ID_DOCUMENTO' => $cod_orden,
+                'DOCUMENTO_ITEM' => 1,
+                'FECHA' => date('Y-m-d\TH:i:s'),
+                'USUARIO_ID' => Session::get('usuario')->id,
+                'USUARIO_NOMBRE' => Session::get('usuario')->nombre,
+                'TIPO' => 'MODIFICO TIPO DE PAGO',
+                'MENSAJE' => $categoria->NOM_CATEGORIA,
+            ]);
 
             return response()->json(['firmado' => false]);
         }
@@ -4252,9 +4282,21 @@ class GestionOCController extends Controller
 
         //dd($lista_anticipo_merge);
 
+        if ($fedocumento && $fedocumento->ind_tipopago == 1) {
+            $rutaorden = '';
+        }
+
+        $combo_tipo_pago = DB::table('CMP.CATEGORIA')
+            ->where('TXT_GRUPO', 'TIPO_PAGO')
+            ->where('COD_ESTADO', 1)
+            ->orderBy('NOM_CATEGORIA', 'asc')
+            ->pluck('NOM_CATEGORIA', 'COD_CATEGORIA')
+            ->toArray();
+
         return View::make(
             'comprobante/registrocomprobanteadministrator',
             [
+                'combo_tipo_pago' => $combo_tipo_pago,
                 'ordencompra' => $ordencompra,
                 'monto_anticipo_descuento' => $monto_anticipo_descuento,
 
@@ -8146,6 +8188,143 @@ class GestionOCController extends Controller
         print_r($codigocdr);
         print_r($respuestacdr);
         print_r($factura_cdr_id);
+    }
+
+    public function actionAjaxCambiarFormaPagoOC(Request $request)
+    {
+        try {
+            $cod_orden = $request->input('cod_orden');
+            $cod_tipo_pago = $request->input('cod_tipo_pago');
+
+            if (empty($cod_orden) || empty($cod_tipo_pago)) {
+                DB::table('FE_DOCUMENTO_HISTORIAL')->insert([
+                'ID_DOCUMENTO' => $cod_orden,
+                'DOCUMENTO_ITEM' => 1,
+                'FECHA' => date('Y-m-d\TH:i:s'),
+                'USUARIO_ID' => Session::get('usuario')->id,
+                'USUARIO_NOMBRE' => Session::get('usuario')->nombre,
+                'TIPO' => 'MODIFICO TIPO DE PAGO',
+                'MENSAJE' => $categoria->NOM_CATEGORIA,
+            ]);
+
+            return response()->json(['success' => false, 'mensaje' => 'Debe seleccionar una forma de pago.']);
+            }
+
+            $orden = DB::table('CMP.ORDEN')->where('COD_ORDEN', $cod_orden)->first();
+            if (!$orden) {
+                DB::table('FE_DOCUMENTO_HISTORIAL')->insert([
+                'ID_DOCUMENTO' => $cod_orden,
+                'DOCUMENTO_ITEM' => 1,
+                'FECHA' => date('Y-m-d\TH:i:s'),
+                'USUARIO_ID' => Session::get('usuario')->id,
+                'USUARIO_NOMBRE' => Session::get('usuario')->nombre,
+                'TIPO' => 'MODIFICO TIPO DE PAGO',
+                'MENSAJE' => $categoria->NOM_CATEGORIA,
+            ]);
+
+            return response()->json(['success' => false, 'mensaje' => 'No se encontró la orden de compra.']);
+            }
+
+            $categoria = DB::table('CMP.CATEGORIA')
+                ->where('COD_CATEGORIA', $cod_tipo_pago)
+                ->where('TXT_GRUPO', 'TIPO_PAGO')
+                ->where('COD_ESTADO', 1)
+                ->first();
+
+            if (!$categoria) {
+                DB::table('FE_DOCUMENTO_HISTORIAL')->insert([
+                'ID_DOCUMENTO' => $cod_orden,
+                'DOCUMENTO_ITEM' => 1,
+                'FECHA' => date('Y-m-d\TH:i:s'),
+                'USUARIO_ID' => Session::get('usuario')->id,
+                'USUARIO_NOMBRE' => Session::get('usuario')->nombre,
+                'TIPO' => 'MODIFICO TIPO DE PAGO',
+                'MENSAJE' => $categoria->NOM_CATEGORIA,
+            ]);
+
+            return response()->json(['success' => false, 'mensaje' => 'Forma de pago no válida.']);
+            }
+
+            preg_match('/\d+/', $categoria->NOM_CATEGORIA, $matches);
+            $dias = isset($matches[0]) ? (int)$matches[0] : 0;
+
+            $fec_orden = date('Y-m-d', strtotime($orden->FEC_ORDEN));
+            $nueva_fecha = date('Y-m-d', strtotime($fec_orden . " + {$dias} days"));
+
+            $usuario_osiris_id = Session::get('usuario')->usuarioosiris_id;
+            $cod_usuario_modif = DB::table('SGD.USUARIO')
+                ->where('COD_TRABAJADOR', $usuario_osiris_id)
+                ->value('COD_USUARIO') ?? Session::get('usuario')->id;
+
+            DB::table('CMP.ORDEN')
+                ->where('COD_ORDEN', $cod_orden)
+                ->update([
+                    'COD_CATEGORIA_TIPO_PAGO' => $cod_tipo_pago,
+                    'FEC_GRACIA' => $nueva_fecha,
+                    'FEC_PAGO' => $nueva_fecha,
+                    'FEC_USUARIO_MODIF_AUD' => DB::raw('GETDATE()'),
+                    'COD_USUARIO_MODIF_AUD' => $cod_usuario_modif,
+                ]);
+
+            $fedocumento = DB::table('FE_DOCUMENTO')
+                ->where('ID_DOCUMENTO', $cod_orden)
+                ->where('OPERACION', 'ORDEN_COMPRA')
+                ->first();
+
+            if ($fedocumento) {
+                $forma_pago_xml = strtoupper(trim($fedocumento->FORMA_PAGO));
+                $codigo_sunat = strtoupper(trim($categoria->CODIGO_SUNAT));
+                $ind_formapago = (($forma_pago_xml == 'CONTADO' && $codigo_sunat == 'CON') || ($forma_pago_xml == 'CREDITO' && $codigo_sunat == 'CRE')) ? 1 : 0;
+
+                $ind_errototal = (
+                    $fedocumento->ind_ruc == 1 &&
+                    $fedocumento->ind_rz == 1 &&
+                    $fedocumento->ind_moneda == 1 &&
+                    $fedocumento->ind_total == 1 &&
+                    $fedocumento->ind_cantidaditem == 1 &&
+                    $ind_formapago == 1 &&
+                    $fedocumento->ind_fecha == 1
+                ) ? 1 : 0;
+
+                DB::table('FE_DOCUMENTO')
+                    ->where('ID_DOCUMENTO', $cod_orden)
+                    ->where('OPERACION', 'ORDEN_COMPRA')
+                    ->update([
+                        'ind_formapago' => $ind_formapago,
+                        'ind_tipopago' => 1,
+                        'ind_errototal' => $ind_errototal,
+                    ]);
+            }
+
+            DB::table('FE_DOCUMENTO_HISTORIAL')->insert([
+                'ID_DOCUMENTO' => $cod_orden,
+                'DOCUMENTO_ITEM' => 1,
+                'FECHA' => date('Y-m-d\TH:i:s'),
+                'USUARIO_ID' => Session::get('usuario')->id,
+                'USUARIO_NOMBRE' => Session::get('usuario')->nombre,
+                'TIPO' => 'MODIFICO TIPO DE PAGO',
+                'MENSAJE' => $categoria->NOM_CATEGORIA,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'mensaje' => 'Forma de pago actualizada correctamente.',
+                'nueva_fecha' => $nueva_fecha,
+                'nom_categoria' => $categoria->NOM_CATEGORIA
+            ]);
+        } catch (\Exception $e) {
+            DB::table('FE_DOCUMENTO_HISTORIAL')->insert([
+                'ID_DOCUMENTO' => $cod_orden,
+                'DOCUMENTO_ITEM' => 1,
+                'FECHA' => date('Y-m-d\TH:i:s'),
+                'USUARIO_ID' => Session::get('usuario')->id,
+                'USUARIO_NOMBRE' => Session::get('usuario')->nombre,
+                'TIPO' => 'MODIFICO TIPO DE PAGO',
+                'MENSAJE' => $categoria->NOM_CATEGORIA,
+            ]);
+
+            return response()->json(['success' => false, 'mensaje' => 'Error al actualizar: ' . $e->getMessage()]);
+        }
     }
 
 }

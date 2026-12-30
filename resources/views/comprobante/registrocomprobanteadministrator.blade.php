@@ -43,6 +43,73 @@
     </div>
     @include('comprobante.modal.mregistrorequerimiento')
     @include('usuario.modal.musuario')
+
+    <div id="modal-cambiar-forma-pago" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 460px;">
+            <div class="modal-content" style="border-radius: 10px; overflow: hidden; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                <div class="modal-header" style="background: linear-gradient(135deg, #1d3a6d 0%, #2a5298 100%); color: #fff; border-bottom: none; padding: 16px 20px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #fff; opacity: 0.85; text-shadow: none;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" style="font-weight: 600; font-size: 16px; margin: 0;">
+                        <i class="fa fa-exchange" style="margin-right: 8px;"></i> Cambiar Forma de Pago
+                    </h4>
+                </div>
+                <div class="modal-body" style="padding: 22px 24px; background-color: #f9fbfd;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="select_tipo_pago" style="font-weight: 600; color: #334155; font-size: 13px; margin-bottom: 8px; display: block;">
+                            Seleccione la nueva forma de pago:
+                        </label>
+                        <select id="select_tipo_pago" class="form-control select2" style="width: 100%;">
+                            <option value="">Seleccione...</option>
+                            @if(isset($combo_tipo_pago))
+                                @foreach($combo_tipo_pago as $cod_cat => $nom_cat)
+                                    <option value="{{ $cod_cat }}" @if(isset($tp) && $tp->COD_CATEGORIA == $cod_cat) selected @endif>{{ $nom_cat }}</option>
+                                @endforeach
+                            @endif
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer" style="background-color: #fff; border-top: 1px solid #e2e8f0; padding: 12px 20px;">
+                    <button type="button" class="btn btn-default" data-dismiss="modal" style="border-radius: 6px; padding: 6px 14px;">
+                        Cancelar
+                    </button>
+                    <button type="button" id="btn-guardar-forma-pago" class="btn btn-primary" style="background-color: #1d3a6d; border-color: #1d3a6d; border-radius: 6px; padding: 6px 16px; font-weight: 600;">
+                        <i class="fa fa-save" style="margin-right: 5px;"></i> Guardar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-exito-forma-pago" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 440px;">
+            <div class="modal-content" style="border-radius: 12px; overflow: hidden; border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.22);">
+                <div class="modal-body text-center" style="padding: 32px 28px 24px; background-color: #ffffff;">
+                    <div style="width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 50%; background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); display: flex; align-items: center; justify-content: center;">
+                        <i class="fa fa-check" style="font-size: 30px; color: #16a34a;"></i>
+                    </div>
+                    <h4 style="font-weight: 700; color: #1e293b; font-size: 19px; margin: 0 0 10px;">
+                        ¡Forma de pago actualizada!
+                    </h4>
+                    <p style="color: #475569; font-size: 14px; line-height: 1.5; margin: 0 0 16px;">
+                        La forma de pago y las fechas de la orden de compra se actualizaron correctamente.
+                    </p>
+                    <div style="background-color: #eff6ff; border-left: 4px solid #1d3a6d; border-radius: 6px; padding: 12px 14px; text-align: left;">
+                        <p style="color: #1e3a8a; font-size: 13px; margin: 0; font-weight: 500;">
+                            <i class="fa fa-info-circle" style="margin-right: 6px;"></i>
+                            Debido a esta modificación, es necesario que <b>cargue manualmente el PDF de la Orden de Compra</b> en la sección <b>Subir Archivos</b>.
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-footer" style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 14px 24px; text-align: center;">
+                    <button type="button" id="btn-aceptar-forma-pago" class="btn btn-primary" style="background: linear-gradient(135deg, #1d3a6d 0%, #2a5298 100%); border: none; border-radius: 8px; padding: 9px 28px; font-weight: 600; font-size: 14px; box-shadow: 0 4px 10px rgba(29, 58, 109, 0.25);">
+                        Aceptar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 
