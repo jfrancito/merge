@@ -500,6 +500,7 @@ $(document).ready(function(){
             content: 'Merge de Comprobante',
             buttons: {
                 confirmar: function () {
+                    $('#formguardardatos button[type="submit"], .btn-guardar-xml').prop('disabled', true);
                     abrircargando();
                     $( "#formguardardatos" ).submit();
 
@@ -561,6 +562,7 @@ $(document).ready(function(){
             content: 'Merge de Comprobante',
             buttons: {
                 confirmar: function () {
+                    $('#formguardardatos button[type="submit"], .btn-guardar-xml').prop('disabled', true);
                     abrircargando();
                     $( "#formguardardatos" ).submit();
 
@@ -623,6 +625,7 @@ $(document).ready(function(){
             content: 'Merge de Comprobante',
             buttons: {
                 confirmar: function () {
+                    $('#formguardardatos button[type="submit"], .btn-guardar-xml').prop('disabled', true);
                     abrircargando();
                     $( "#formguardardatos" ).submit();
 
@@ -684,6 +687,7 @@ $(document).ready(function(){
             content: 'Merge de Comprobante',
             buttons: {
                 confirmar: function () {
+                    $('#formguardardatos button[type="submit"], .btn-guardar-xml').prop('disabled', true);
                     abrircargando();
                     $( "#formguardardatos" ).submit();
 
@@ -716,6 +720,7 @@ $(document).ready(function(){
             content: 'Merge de Comprobante',
             buttons: {
                 confirmar: function () {
+                    $('#formguardardatos button[type="submit"], .btn-guardar-xml').prop('disabled', true);
                     abrircargando();
                     $( "#formguardardatos" ).submit();
 
@@ -767,6 +772,7 @@ $(document).ready(function(){
             content: 'Merge de Comprobante',
             buttons: {
                 confirmar: function () {
+                    $('#formguardardatos button[type="submit"], .btn-guardar-xml').prop('disabled', true);
                     abrircargando();
                     $( "#formguardardatos" ).submit();
 
@@ -841,6 +847,7 @@ $(document).ready(function(){
             content: 'Merge de Comprobante',
             buttons: {
                 confirmar: function () {
+                    $('#formguardardatos button[type="submit"], .btn-guardar-xml').prop('disabled', true);
                     abrircargando();
                     $( "#formguardardatos" ).submit();
 
@@ -911,6 +918,7 @@ $(document).ready(function(){
             content: 'Merge de Comprobante',
             buttons: {
                 confirmar: function () {
+                    $('#formguardardatos button[type="submit"], .btn-guardar-xml').prop('disabled', true);
                     abrircargando();
                     $( "#formguardardatos" ).submit();
 
@@ -1305,6 +1313,70 @@ $(document).ready(function(){
                 error500(response);
             }
         });
+    });
+
+    $('#modal-cambiar-forma-pago').on('hidden.bs.modal', function () {
+        $('body').removeClass('modal-open');
+        $('.modal-backdrop').remove();
+    });
+
+    $(document).on('click', '#btn-guardar-forma-pago', function () {
+        let cod_orden = $('.btn-cambiar-forma-pago').data('id');
+        let cod_tipo_pago = $('#select_tipo_pago').val();
+        let _token = $('#token').val();
+
+        if (!cod_tipo_pago) {
+            alerterrorajax('Debe seleccionar una forma de pago.');
+            return;
+        }
+
+        abrircargando();
+
+        $.ajax({
+            type: 'POST',
+            url: carpeta + '/ajax-cambiar-forma-pago-oc',
+            data: {
+                _token: _token,
+                cod_orden: cod_orden,
+                cod_tipo_pago: cod_tipo_pago
+            },
+            success: function (res) {
+                cerrarcargando();
+                if (res.success) {
+                    var $modal = $('#modal-cambiar-forma-pago');
+                    $modal.find('.modal-header').hide();
+                    $modal.find('.modal-body').html(
+                        '<div class="text-center" style="padding: 18px 10px 10px;">' +
+                            '<div style="width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 50%; background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); display: flex; align-items: center; justify-content: center;">' +
+                                '<i class="fa fa-check" style="font-size: 30px; color: #16a34a;"></i>' +
+                            '</div>' +
+                            '<h4 style="font-weight: 700; color: #1e293b; font-size: 19px; margin: 0 0 10px;">¡Forma de pago actualizada!</h4>' +
+                            '<p style="color: #475569; font-size: 14px; line-height: 1.5; margin: 0 0 16px;">La forma de pago y las fechas de la orden de compra se actualizaron correctamente.</p>' +
+                            '<div style="background-color: #eff6ff; border-left: 4px solid #1d3a6d; border-radius: 6px; padding: 12px 14px; text-align: left;">' +
+                                '<p style="color: #1e3a8a; font-size: 13px; margin: 0; font-weight: 500;">' +
+                                    '<i class="fa fa-info-circle" style="margin-right: 6px;"></i>' +
+                                    'Debido a esta modificación, es necesario que <b>cargue manualmente el PDF de la Orden de Compra</b> en la sección <b>Subir Archivos</b>.' +
+                                '</p>' +
+                            '</div>' +
+                        '</div>'
+                    );
+                    $modal.find('.modal-footer').css('text-align', 'center').html(
+                        '<button type="button" id="btn-aceptar-forma-pago" class="btn btn-primary" style="background: linear-gradient(135deg, #1d3a6d 0%, #2a5298 100%); border: none; border-radius: 8px; padding: 9px 28px; font-weight: 600; font-size: 14px; box-shadow: 0 4px 10px rgba(29, 58, 109, 0.25);">Aceptar</button>'
+                    );
+                } else {
+                    alerterrorajax(res.mensaje || 'No se pudo actualizar la forma de pago.');
+                }
+            },
+            error: function (err) {
+                cerrarcargando();
+                error500(err);
+            }
+        });
+    });
+
+    $(document).on('click', '#btn-aceptar-forma-pago', function () {
+        $('#modal-exito-forma-pago').modal('hide');
+        location.reload();
     });
 });
 

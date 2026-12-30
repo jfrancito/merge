@@ -1186,6 +1186,7 @@ Route::group(['middleware' => ['authaw']], function () {
 	Route::post('/ver_detalle_orden_pedido_adm', 'GestionOrdenPedidoApruebaAdmController@actionDetallePedidoAdm');
 	Route::post('/guardar_editar_detalle_pedido_adm', 'GestionOrdenPedidoApruebaAdmController@actionGuardarEditarDetalleAdm');
 
+	Route::post('/ajax-cambiar-forma-pago-oc', 'GestionOCController@actionAjaxCambiarFormaPagoOC');
 	Route::get('/consolidado-orden-pedido/{idopcion}', 'ConsolidadoOrdenPedidoController@actionConsolidadoOrdenPedido');
 	Route::post('/ajax-obtener-meses-anio-consolidado', 'ConsolidadoOrdenPedidoController@actionAjaxObtenerMesesPorAnio');
 	Route::post('/cargar-periodo-consolidado', 'ConsolidadoOrdenPedidoController@actionAjaxPeriodoConsolidado');

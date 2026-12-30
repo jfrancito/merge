@@ -63,7 +63,15 @@
           </tr>
 
           <tr>
-            <td><b>FORMA PAGO</b></td>
+            <td>
+              <b>FORMA PAGO</b>
+              @if(isset($fedocumento) && trim($fedocumento->COD_ESTADO) == '' && trim($fedocumento->TXT_ESTADO) == '' && $fedocumento->OPERACION == 'ORDEN_COMPRA')
+                <br>
+                <button type="button" class="btn btn-xs btn-primary btn-cambiar-forma-pago" data-toggle="modal" data-target="#modal-cambiar-forma-pago" data-id="{{$fedocumento->ID_DOCUMENTO}}" style="margin-top: 5px; border-radius: 4px; padding: 3px 8px; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.12);">
+                  <i class="fa fa-exchange" style="margin-right: 4px;"></i> Cambiar
+                </button>
+              @endif
+            </td>
             <td><p class='subtitulomerge'>{{$tp->NOM_CATEGORIA}}</p></td>
             <td class="@if($fedocumento->OPERACION_DET == 'SIN_XML') ocultar @endif">
               <div class='subtitulomerge @if($fedocumento->ind_formapago == 1) msjexitoso @else msjerror @endif'>{{$fedocumento->FORMA_PAGO}} 
